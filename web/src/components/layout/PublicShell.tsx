@@ -44,7 +44,7 @@ function SearchBox({ className }: { className?: string }) {
   );
 }
 
-export function PublicShell({ children }: { children: ReactNode }) {
+export function PublicShell({ children, installPrompt = true }: { children: ReactNode; installPrompt?: boolean }) {
   const me = useMe();
   const isAdmin = me.data?.role === "admin" || me.data?.role === "super_admin";
   return (
@@ -105,7 +105,7 @@ export function PublicShell({ children }: { children: ReactNode }) {
         <AnnouncementBanner />
         {children}
       </main>
-      <InstallPrompt />
+      {installPrompt && <InstallPrompt />}
       <BottomNav items={publicMobileNav} label="Mobile" />
     </div>
   );
