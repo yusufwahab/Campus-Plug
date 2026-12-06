@@ -83,3 +83,13 @@ h4 {
 .pb-safe {
   padding-bottom: env(safe-area-inset-bottom);
 }
+
+/* Taps respond at once on phones: no double-tap-to-zoom delay on anything you can press. */
+a,
+button,
+summary,
+label,
+[role="button"] {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}

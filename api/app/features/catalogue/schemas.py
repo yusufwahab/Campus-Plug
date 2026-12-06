@@ -123,6 +123,7 @@ class SellerOut(BaseModel):
     location_name: str | None = None
     campus_name: str | None = None
     vouched_by_rep: bool = False
+    student_email: bool = False  # confirmed an email address on a university domain
 
 
 class ImageOut(BaseModel):

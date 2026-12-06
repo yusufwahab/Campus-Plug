@@ -67,7 +67,8 @@ function Result() {
           <p className="text-sm text-muted">Order ID <strong className="text-ink">{o.public_id}</strong> · {o.paid_at ? new Date(o.paid_at).toLocaleString("en-NG") : ""}</p>
           <BuyerBreakdown o={o} />
           <div className="flex flex-wrap gap-2 pt-2">
-            <Button href={`/orders/${o.public_id}`}>Track this order</Button>
+            {typeof window !== "undefined" && window.sessionStorage.getItem("cp_pay_queue") && <Button href="/checkout/queue">Continue paying for your cart</Button>}
+            <Button href={`/orders/${o.public_id}`} variant="tertiary">Track this order</Button>
             {o.conversation_id && <Button href={`/messages/${o.conversation_id}`} variant="tertiary">Message seller</Button>}
           </div>
         </Card>

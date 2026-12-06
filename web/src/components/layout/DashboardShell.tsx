@@ -7,7 +7,8 @@ import { useState } from "react";
 import type { ReactNode } from "react";
 import { Modal } from "@/components/ui/Modal";
 import { Logo } from "@/components/ui/Logo";
-import { adminNav, sellerMobileHrefs, sellerNav } from "@/lib/nav";
+import { adminGroups, adminNav, sellerMobileHrefs, sellerNav } from "@/lib/nav";
+import type { NavItem } from "@/lib/nav";
 import { BottomNav, isActive } from "./BottomNav";
 
 type Props = {
@@ -30,32 +31,47 @@ export function DashboardShell({ kind, children }: Props) {
   const mobileItems = mobileHrefs ? items.filter((i) => mobileHrefs.includes(i.href)) : [];
   const moreItems = mobileHrefs ? items.filter((i) => !mobileHrefs.includes(i.href)) : items;
 
-  const list = (variant: "rail" | "full" | "drawer") => (
-    <ul className="space-y-1">
-      {items
-        .filter((i) => variant !== "drawer" || moreItems.includes(i))
-        .map(({ href, label, icon: Icon }) => {
-          const active = isActive(pathname, href);
-          return (
-            <li key={href}>
-              <Link
-                href={href}
-                onClick={() => setDrawer(false)}
-                aria-current={active ? "page" : undefined}
-                className={clsx(
-                  "flex min-h-11 items-center rounded-full text-sm font-semibold",
-                  variant === "rail" ? "flex-col justify-center gap-0.5 rounded-2xl px-1 py-2 text-[10px]" : "gap-3 px-4",
-                  active ? "bg-lime text-ink" : admin ? "text-white/85 hover:bg-white/10 hover:text-white" : "text-ink hover:bg-white",
-                )}
-              >
-                <Icon className="size-5 shrink-0" aria-hidden="true" />
-                <span className={variant === "rail" ? "text-center leading-tight" : ""}>{label}</span>
-              </Link>
-            </li>
-          );
-        })}
-    </ul>
-  );
+  const link = (variant: "rail" | "full" | "drawer", { href, label, icon: Icon }: NavItem) => {
+    const active = isActive(pathname, href);
+    return (
+      <li key={href}>
+        <Link
+          href={href}
+          onClick={() => setDrawer(false)}
+          aria-current={active ? "page" : undefined}
+          className={clsx(
+            "flex min-h-11 items-center rounded-full text-sm font-semibold",
+            variant === "rail" ? "flex-col justify-center gap-0.5 rounded-2xl px-1 py-2 text-[10px]" : "gap-3 px-4",
+            active ? "bg-lime text-ink" : admin ? "text-white/85 hover:bg-white/10 hover:text-white" : "text-ink hover:bg-white",
+          )}
+        >
+          <Icon className="size-5 shrink-0" aria-hidden="true" />
+          <span className={variant === "rail" ? "text-center leading-tight" : ""}>{label}</span>
+        </Link>
+      </li>
+    );
+  };
+
+  const list = (variant: "rail" | "full" | "drawer") => {
+    // Admin's wide menu and drawer are grouped under short headings; the narrow rail stays a plain column of icons.
+    if (admin && variant !== "rail") {
+      return (
+        <div className="space-y-4">
+          {adminGroups.map((g) => (
+            <div key={g.label ?? "top"}>
+              {g.label && <p className={clsx("mb-1 px-4 text-[11px] font-bold uppercase tracking-wider", variant === "full" ? "text-white/50" : "text-muted")}>{g.label}</p>}
+              <ul className="space-y-1">{g.items.map((i) => link(variant, i))}</ul>
+            </div>
+          ))}
+        </div>
+      );
+    }
+    return (
+      <ul className="space-y-1">
+        {items.filter((i) => variant !== "drawer" || moreItems.includes(i)).map((i) => link(variant, i))}
+      </ul>
+    );
+  };
 
   return (
     <div className="min-h-dvh md:flex">

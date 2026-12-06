@@ -1,7 +1,8 @@
+import uuid
 from datetime import datetime
 from typing import Any
 
-from sqlalchemy import JSON, ForeignKey, Integer, String, Text
+from sqlalchemy import JSON, ForeignKey, Integer, String, Text, Uuid
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.db import Base, UTCDateTime, utcnow
@@ -60,3 +61,15 @@ class ContactMessage(Base):
     message: Mapped[str] = mapped_column(Text)
     status: Mapped[str] = mapped_column(String(12), default="open")
     created_at: Mapped[datetime] = mapped_column(UTCDateTime(), default=utcnow)
+
+
+class WaitlistEntry(Base):
+    """Pre-launch sign-ups. Reached only through the API: row-level security keeps the database's own REST API closed."""
+
+    __tablename__ = "waitlist"
+    id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, default=uuid.uuid4)
+    name: Mapped[str] = mapped_column(String(120))
+    email: Mapped[str] = mapped_column(String(255), unique=True)
+    phone: Mapped[str | None] = mapped_column(String(20))
+    source: Mapped[str | None] = mapped_column(String(60))  # the ?src= from the link or QR code that brought them
+    created_at: Mapped[datetime] = mapped_column(UTCDateTime(), default=utcnow, index=True)

@@ -9,6 +9,7 @@ import { API_ORIGIN, tokenStore } from "@/lib/api";
 
 const exportsList = [
   { kind: "users", title: "Users", body: "Accounts with role, status and phone confirmation." },
+  { kind: "waitlist", title: "Waitlist", body: "Pre-launch sign-ups with name, email, phone and source." },
   { kind: "sellers", title: "Sellers", body: "Shops with verification, trust level and deal counts." },
   { kind: "listings", title: "Listings", body: "All listings with status, price and views." },
   { kind: "searches", title: "Searches", body: "Every search including ones with no results." },

@@ -55,6 +55,7 @@ export default function AdminReports() {
         columns={[
           { key: "t", header: "Target", render: (r) => (r.target_type === "listing" ? <Link className="font-semibold underline" href={`/listing/${r.target_id}`}>{r.target_id}</Link> : `${r.target_type} ${r.target_id}`) },
           { key: "reason", header: "Reason", render: (r) => r.reason.replace("_", " ") },
+          { key: "n", header: "Reporters", render: (r) => (r.status === "open" ? <span className={r.needs_review ? "font-bold text-danger-fg" : ""}>{r.reporters}{r.needs_review ? " · review" : ""}</span> : "") },
           { key: "d", header: "Details", render: (r) => r.details || "None" },
           { key: "s", header: "Status", render: (r) => <Badge tone={r.status === "open" ? "pending" : "neutral"}>{r.status}</Badge> },
           { key: "res", header: "Resolution", render: (r) => r.resolution || "None" },

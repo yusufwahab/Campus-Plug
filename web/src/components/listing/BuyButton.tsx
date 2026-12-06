@@ -21,6 +21,8 @@ type Props = {
   quantityAvailable: number;
   preorder: boolean;
   sellerVerified: boolean;
+  durationMin?: number | null;
+  availability?: string | null;
   className?: string;
 };
 
@@ -112,7 +114,17 @@ export function BuyButton(p: Props) {
             </fieldset>
           ) : null}
           {!isService && <Input label="Quantity" inputMode="numeric" value={quantity} onChange={(e) => setQuantity(e.target.value.replace(/\D/g, ""))} hint={p.preorder ? "Pre-order: the seller prepares it for you." : `${p.quantityAvailable} available`} />}
-          {isService && <Input label="Date and time" type="datetime-local" value={booking} onChange={(e) => setBooking(e.target.value)} hint={p.depositKobo ? `You pay a ${naira(p.depositKobo)} deposit now. The rest is paid to the seller directly.` : undefined} />}
+          {isService && (
+            <div className="space-y-3">
+              {(p.durationMin || p.availability) && (
+                <p className="rounded-input bg-ground p-3 text-sm">
+                  {p.durationMin ? <>Takes about <strong>{p.durationMin < 60 ? `${p.durationMin} minutes` : `${Math.round((p.durationMin / 60) * 10) / 10} hour${p.durationMin === 60 ? "" : "s"}`}</strong>. </> : null}
+                  {p.availability ? <>Available: <strong>{p.availability}</strong>.</> : null}
+                </p>
+              )}
+              <Input label="Date and time" type="datetime-local" value={booking} onChange={(e) => setBooking(e.target.value)} hint={p.depositKobo ? `You pay a ${naira(p.depositKobo)} deposit now. The rest is paid to the seller directly.` : undefined} />
+            </div>
+          )}
           <Textarea label="Note to the seller (optional)" rows={2} value={note} onChange={(e) => setNote(e.target.value)} />
           <div className="space-y-1.5">
             <div className="flex items-end gap-2">

@@ -9,7 +9,7 @@ from app.adapters.storage import public_url
 from app.db import utcnow
 from app.features.catalogue.schemas import ImageOut, ListingCard, ListingDetail, SellerOut
 from app.models.catalogue import Category, Listing, ListingImage, Shop
-from app.models.identity import Campus, Location
+from app.models.identity import Campus, Location, User
 from app.models.trust import Vouch
 from app.settings_store import get_setting
 
@@ -42,6 +42,9 @@ def is_verified(shop: Shop) -> bool:
 def seller_out(db: Session, shop: Shop) -> SellerOut:
     location = db.get(Location, shop.location_id) if shop.location_id else None
     campus = db.get(Campus, shop.campus_id)
+    owner = db.get(User, shop.user_id)
+    domains = {d.lower() for d in get_setting(db, "student_email_domains")}
+    student_email = bool(owner and owner.email_verified and owner.email.rsplit("@", 1)[-1].lower() in domains)
     return SellerOut(
         public_id=shop.public_id,
         slug=shop.slug,
@@ -56,6 +59,7 @@ def seller_out(db: Session, shop: Shop) -> SellerOut:
         location_name=location.name if location else None,
         campus_name=campus.name if campus else None,
         vouched_by_rep=db.scalar(select(Vouch.id).where(Vouch.shop_id == shop.id).limit(1)) is not None,
+        student_email=student_email,
     )
 
 

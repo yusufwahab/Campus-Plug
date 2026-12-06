@@ -66,16 +66,38 @@ function LoginForm() {
   }
 
   if (mfa) {
+    const emailForKey = creds.getValues("email");
+    const otpauth = mfa.secret ? `otpauth://totp/Campus%20Plug:${encodeURIComponent(emailForKey)}?secret=${mfa.secret}&issuer=Campus%20Plug` : null;
     return (
-      <AuthCard title="Two-step sign-in" subtitle="Admin accounts need a code from your authenticator app.">
-        <form onSubmit={code.handleSubmit(onCode)} className="space-y-4" noValidate>
+      <AuthCard title="Two-step sign-in" subtitle={mfa.secret ? "Admin accounts are protected with a code from an authenticator app. This is a one-time setup." : "Open your authenticator app and type the 6-digit code for Campus Plug."}>
+        <form onSubmit={code.handleSubmit(onCode)} className="space-y-5" noValidate>
           {mfa.secret && (
-            <div className="rounded-input bg-info-bg p-3 text-sm text-info-fg">
-              <p className="font-semibold">First time? Add this key to your authenticator app:</p>
-              <code className="mt-1 block break-all font-mono" data-testid="mfa-secret">
-                {mfa.secret}
-              </code>
-            </div>
+            <ol className="space-y-4 text-sm">
+              <li>
+                <p className="font-semibold">1. Install an authenticator app</p>
+                <p className="text-muted">Google Authenticator, Microsoft Authenticator or Authy all work.</p>
+              </li>
+              <li>
+                <p className="font-semibold">2. Add Campus Plug to it</p>
+                <p className="text-muted">Choose &ldquo;Enter a setup key&rdquo; and paste this key.</p>
+                <div className="mt-2 flex items-center gap-2 rounded-input border border-line bg-ground p-2">
+                  <code className="min-w-0 flex-1 break-all px-1 font-mono text-sm" data-testid="mfa-secret">
+                    {mfa.secret}
+                  </code>
+                  <Button variant="tertiary" className="shrink-0" onClick={() => void navigator.clipboard?.writeText(mfa.secret ?? "")}>
+                    Copy
+                  </Button>
+                </div>
+                {otpauth && (
+                  <a href={otpauth} className="mt-2 inline-block font-semibold underline underline-offset-4">
+                    On this phone? Open in your authenticator
+                  </a>
+                )}
+              </li>
+              <li>
+                <p className="font-semibold">3. Type the 6-digit code it shows</p>
+              </li>
+            </ol>
           )}
           <Input label="6-digit code" inputMode="numeric" autoComplete="one-time-code" maxLength={6} error={code.formState.errors.code?.message} {...code.register("code")} />
           <FormError message={error} />

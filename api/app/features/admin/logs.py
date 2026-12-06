@@ -12,7 +12,7 @@ from app.deps import DB, AdminUser
 from app.models.catalogue import Listing, SearchLog, Shop
 from app.models.commerce import LedgerEntry, Order, Payment, Payout
 from app.models.identity import ADMIN_ROLES, User, UserPermission
-from app.models.system import ActivityLog
+from app.models.system import ActivityLog, WaitlistEntry
 from app.models.trust import Report, VerificationSubmission
 
 router = APIRouter(prefix="/admin", tags=["admin"])
@@ -166,6 +166,11 @@ def export_csv(kind: str, admin: AdminUser, db: DB) -> Response:
     elif kind == "activity-log":
         headers = ["id", "created_at", "actor_id", "action", "target_type", "target_id", "reason"]
         rows = [[x.id, x.created_at, x.actor_id, x.action, x.target_type, x.target_id, x.reason] for x in db.scalars(select(ActivityLog))]
+    elif kind == "waitlist":
+        headers = ["name", "email", "phone", "source", "created_at"]
+        rows = [
+            [w.name, w.email, w.phone, w.source, w.created_at] for w in db.scalars(select(WaitlistEntry).order_by(WaitlistEntry.created_at))
+        ]
     elif kind == "orders":
         headers = [
             "order_id", "status", "protected", "item_paid_kobo", "delivery_fee_kobo", "buyer_total_kobo",

@@ -26,6 +26,9 @@ DEFAULTS: dict[str, Any] = {
     "sms_enabled": False,
     "whatsapp_enabled": False,
     "listing_price_spike_pct": 50,
+    "student_email_domains": ["unilag.edu.ng", "live.unilag.edu.ng"],
+    "report_auto_hide_threshold": 3,
+    "report_review_threshold": 5,
 }
 
 

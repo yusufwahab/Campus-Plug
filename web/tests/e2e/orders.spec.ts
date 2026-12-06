@@ -183,6 +183,7 @@ test("cash deals are recorded by both people and marked Not protected", async ({
   await page.getByRole("link", { name: /Beaded bracelet/ }).first().click();
   await page.getByRole("button", { name: "Message seller" }).filter({ visible: true }).first().click();
   await expect(page).toHaveURL(/\/messages\/\d+$/);
+  await page.getByRole("button", { name: "More options" }).click();
   await page.getByRole("button", { name: "Record cash deal" }).click();
   const modal = page.getByRole("dialog", { name: "Record a cash deal" });
   await expect(modal).toContainText("Not protected");

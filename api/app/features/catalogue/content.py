@@ -4,13 +4,14 @@ from typing import Literal
 
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
-from sqlalchemy import select
+from sqlalchemy import func, select
 
 from app.deps import DB, CurrentUser, OptionalUser
 from app.models.catalogue import Listing
 from app.models.identity import User
 from app.models.trust import Announcement, BannedItem, Policy, Report
 from app.ratelimit import rate_limit
+from app.settings_store import get_setting
 
 router = APIRouter(tags=["content"])
 
@@ -116,6 +117,18 @@ def create_report(body: ReportIn, user: CurrentUser, db: DB) -> ReportMine:
         raise HTTPException(409, "You have already reported this. We are reviewing it.")
     report = Report(reporter_id=user.id, **body.model_dump())
     db.add(report)
+    db.flush()
+    # Reports from several different people pause a listing until an Admin has looked at it. Nobody is banned automatically:
+    # the Admin report queue shows how many people reported each target, and a person decides.
+    if body.target_type == "listing":
+        distinct = db.scalar(
+            select(func.count(func.distinct(Report.reporter_id))).where(
+                Report.target_type == "listing", Report.target_id == body.target_id, Report.status == "open"
+            )
+        )
+        listing = db.scalar(select(Listing).where(Listing.public_id == body.target_id))
+        if listing is not None and listing.status == "active" and (distinct or 0) >= get_setting(db, "report_auto_hide_threshold"):
+            listing.status = "paused"
     db.commit()
     return _mine(report)
 

@@ -535,3 +535,31 @@ def test_warning_rules(client, h):
     assert client.post(f"{API}/admin/users/9999/warn", json={"reason": "Testing"}, headers=boss).status_code == 404
     student = h.login("student@example.com")
     assert client.post(f"{API}/admin/users/{target.id}/warn", json={"reason": "Testing"}, headers=student).status_code == 403
+
+
+def test_listing_pauses_once_enough_different_people_report_it(client, h, db):
+    seller, _ = start_shop(client, h, "seller@example.com")
+    pid = client.post(f"{API}/listings", json=listing_body(db), headers=seller).json()["public_id"]
+    assert client.get(f"{API}/listings/{pid}").status_code == 200
+    for n in range(3):
+        h.make_user(f"reporter{n}@example.com")
+        assert (
+            client.post(
+                f"{API}/reports",
+                json={"target_type": "listing", "target_id": pid, "reason": "scam"},
+                headers=h.login(f"reporter{n}@example.com"),
+            ).status_code
+            == 201
+        )
+        # two reports are not enough; the third pauses the listing for review
+        assert (client.get(f"{API}/listings/{pid}").json()["status"] == "paused") == (n == 2)
+    queue = client.get(f"{API}/admin/reports", headers=admin_headers(client, h)).json()
+    assert {r["reporters"] for r in queue} == {3}
+    assert not any(r["needs_review"] for r in queue)  # review flag needs 5 different people; nobody is banned automatically
+
+
+def test_student_email_badge_needs_a_confirmed_university_address(client, h):
+    _, res = start_shop(client, h, "tolu@live.unilag.edu.ng")
+    assert client.get(f"{API}/shops/{res.json()['slug']}").json()["seller"]["student_email"] is True
+    _, res = start_shop(client, h, "ada@gmail.com", name="Ada Bakes")
+    assert client.get(f"{API}/shops/{res.json()['slug']}").json()["seller"]["student_email"] is False

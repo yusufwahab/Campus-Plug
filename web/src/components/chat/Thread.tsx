@@ -1,7 +1,7 @@
 "use client";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import clsx from "clsx";
-import { ArrowLeft, Check, CheckCheck, ImagePlus, Send } from "lucide-react";
+import { ArrowLeft, Check, CheckCheck, ImagePlus, MoreHorizontal, Send } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
@@ -24,6 +24,10 @@ import { PaymentRequestCard } from "./PaymentRequestCard";
 
 export type Message = components["schemas"]["MessageOut"];
 
+// Tap to fill the message box. The person can still edit it before sending.
+const buyerReplies = ["Is this still available?", "Can you deliver to my hall?", "What is your best price?", "When can I pick it up?"];
+const sellerReplies = ["Yes, it is still available.", "I can deliver to your hall.", "I will send a payment request now.", "Thanks for your interest!"];
+
 /** Chat thread. Live updates come from polling every few seconds while the tab is visible */
 export function Thread({ id }: { id: number }) {
   const client = useQueryClient();
@@ -35,6 +39,7 @@ export function Thread({ id }: { id: number }) {
     refetchInterval: () => (typeof document !== "undefined" && document.hidden ? false : 3000),
   });
   const [text, setText] = useState("");
+  const [menuOpen, setMenuOpen] = useState(false);
   const [sending, setSending] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [requestOpen, setRequestOpen] = useState(false);
@@ -116,24 +121,36 @@ export function Thread({ id }: { id: number }) {
         {c.phone && <Badge tone="verified">{c.phone}</Badge>}
       </header>
 
-      <div className="flex flex-wrap gap-2 border-b border-line p-2 text-sm">
-        <Button variant="tertiary" className="min-h-11" onClick={() => void act(`/conversations/${id}/share-phone`, { share: !c.i_share_phone }, c.i_share_phone ? "Phone sharing off" : c.they_share_phone ? "Numbers are now visible" : "We will show numbers once they agree too")}>
-          {c.i_share_phone ? "Stop sharing my number" : "Share my number"}
-        </Button>
-        {c.i_am_seller && (
-          <Button variant="secondary" onClick={() => setRequestOpen(true)}>
-            Request payment
+      <div className="border-b border-line p-2 text-sm">
+        <div className="flex items-center justify-between gap-2">
+          {c.i_am_seller ? (
+            <Button variant="secondary" onClick={() => setRequestOpen(true)}>
+              Request payment
+            </Button>
+          ) : (
+            <span className="px-2 text-xs text-muted">Agree the details here, then pay in the app to stay protected.</span>
+          )}
+          <Button variant="tertiary" aria-expanded={menuOpen} aria-controls="chat-more" onClick={() => setMenuOpen((v) => !v)}>
+            <MoreHorizontal className="size-4" aria-hidden="true" />
+            More options
           </Button>
+        </div>
+        {menuOpen && (
+          <div id="chat-more" className="mt-2 flex flex-wrap gap-2 border-t border-line pt-2">
+            <Button variant="tertiary" onClick={() => void act(`/conversations/${id}/share-phone`, { share: !c.i_share_phone }, c.i_share_phone ? "Phone sharing off" : c.they_share_phone ? "Numbers are now visible" : "We will show numbers once they agree too")}>
+              {c.i_share_phone ? "Stop sharing my number" : "Share my number"}
+            </Button>
+            {c.listing && (
+              <Button variant="tertiary" onClick={() => setOfflineOpen(true)}>
+                Record cash deal
+              </Button>
+            )}
+            <Button variant="tertiary" onClick={() => (c.blocked ? void act(`/conversations/${id}/block`, { blocked: false }, "Unblocked") : setConfirmBlock(true))}>
+              {c.blocked ? "Unblock" : "Block"}
+            </Button>
+            <ReportButton targetType="user" targetId={String(c.other_user_id)} label="Report person" />
+          </div>
         )}
-        {c.listing && (
-          <Button variant="tertiary" onClick={() => setOfflineOpen(true)}>
-            Record cash deal
-          </Button>
-        )}
-        <Button variant="tertiary" onClick={() => (c.blocked ? void act(`/conversations/${id}/block`, { blocked: false }, "Unblocked") : setConfirmBlock(true))}>
-          {c.blocked ? "Unblock" : "Block"}
-        </Button>
-        <ReportButton targetType="user" targetId={String(c.other_user_id)} label="Report person" />
       </div>
 
       <div className="flex-1 space-y-2 overflow-y-auto p-3" role="log" aria-label="Messages" aria-live="polite">
@@ -158,6 +175,15 @@ export function Thread({ id }: { id: number }) {
 
       <form onSubmit={send} className="border-t border-line p-3" noValidate>
         <FormError message={error} />
+        {!text && !c.blocked && (
+          <div className="-mx-1 mb-2 flex gap-2 overflow-x-auto px-1 pb-1 [scrollbar-width:none]" role="group" aria-label="Quick replies">
+            {(c.i_am_seller ? sellerReplies : buyerReplies).map((r) => (
+              <button key={r} type="button" onClick={() => setText(r)} className="min-h-9 shrink-0 rounded-full border border-line bg-white px-3 text-xs font-semibold hover:border-ink">
+                {r}
+              </button>
+            ))}
+          </div>
+        )}
         <div className="mt-1 flex items-end gap-2">
           <label className="grid size-11 shrink-0 cursor-pointer place-items-center rounded-full border border-line hover:bg-ground focus-within:outline focus-within:outline-2">
             <ImagePlus className="size-5" aria-hidden="true" />

@@ -2633,6 +2633,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/waitlist": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Join */
+        post: operations["join_api_v1_waitlist_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/waitlist": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Waitlist */
+        get: operations["waitlist_api_v1_admin_waitlist_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -4097,6 +4131,16 @@ export interface components {
             resolution: string;
             /** Created At */
             created_at: string;
+            /**
+             * Reporters
+             * @default 1
+             */
+            reporters: number;
+            /**
+             * Needs Review
+             * @default false
+             */
+            needs_review: boolean;
         };
         /** RequestIn */
         RequestIn: {
@@ -4263,6 +4307,11 @@ export interface components {
              * @default false
              */
             vouched_by_rep: boolean;
+            /**
+             * Student Email
+             * @default false
+             */
+            student_email: boolean;
         };
         /** SellerOverview */
         SellerOverview: {
@@ -4338,6 +4387,11 @@ export interface components {
              * @default false
              */
             vouched_by_rep: boolean;
+            /**
+             * Student Email
+             * @default false
+             */
+            student_email: boolean;
             /** Owner Id */
             owner_id: number;
             /** Owner Email */
@@ -4422,6 +4476,11 @@ export interface components {
              * @default false
              */
             vouched_by_rep: boolean;
+            /**
+             * Student Email
+             * @default false
+             */
+            student_email: boolean;
             /** Payout Bank */
             payout_bank: string | null;
             /** Payout Account Number Masked */
@@ -4665,6 +4724,55 @@ export interface components {
             kind: string;
             /** Assigned Verifier Id */
             assigned_verifier_id: number | null;
+            /** Created At */
+            created_at: string;
+        };
+        /** WaitlistIn */
+        WaitlistIn: {
+            /** Name */
+            name: string;
+            /**
+             * Email
+             * Format: email
+             */
+            email: string;
+            /** Phone */
+            phone?: string | null;
+            /** Source */
+            source?: string | null;
+            /**
+             * Website
+             * @default
+             */
+            website: string;
+        };
+        /** WaitlistOut */
+        WaitlistOut: {
+            /**
+             * Ok
+             * @default true
+             */
+            ok: boolean;
+        };
+        /** WaitlistPage */
+        WaitlistPage: {
+            /** Total */
+            total: number;
+            /** Items */
+            items: components["schemas"]["WaitlistRow"][];
+        };
+        /** WaitlistRow */
+        WaitlistRow: {
+            /** Id */
+            id: string;
+            /** Name */
+            name: string;
+            /** Email */
+            email: string;
+            /** Phone */
+            phone: string | null;
+            /** Source */
+            source: string | null;
             /** Created At */
             created_at: string;
         };
@@ -10454,6 +10562,73 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["SellerAnalytics"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    join_api_v1_waitlist_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WaitlistIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WaitlistOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    waitlist_api_v1_admin_waitlist_get: {
+        parameters: {
+            query?: {
+                page?: number;
+                page_size?: number;
+            };
+            header?: {
+                authorization?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WaitlistPage"];
                 };
             };
             /** @description Validation Error */

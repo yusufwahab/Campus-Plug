@@ -35,26 +35,17 @@ function AnalyticsPanel() {
     }
   }
   const a = useApiQuery<Analytics>(["admin-analytics"], "/admin/analytics", { days });
-  const tiles: [string, string][] = a.data
+  const d = a.data;
+  const groups: { title: string; rows: [string, string][] }[] = d
     ? [
-        ["Searches", String(a.data.searches)],
-        ["Searches with no results", String(a.data.empty_searches)],
-        ["Listing views", String(a.data.listing_views)],
-        ["Contacts", String(a.data.contacts)],
-        ["Chats started", String(a.data.chats)],
-        ["Requests posted", String(a.data.requests)],
-        ["Orders", String(a.data.orders)],
-        ["Confirmed deals", String(a.data.confirmed_deals)],
-        ["Repeat buyers", String(a.data.repeat_buyers)],
-        ["Active sellers", String(a.data.active_sellers)],
-        ["Reviews", String(a.data.reviews)],
-        ["Reports and disputes", String(a.data.reports + a.data.disputes)],
-        ["Protected sales", naira(a.data.revenue_kobo)],
-        ["Commission earned", naira(a.data.commission_kobo)],
+        { title: "Discovery", rows: [["Searches", String(d.searches)], ["Searches with no results", String(d.empty_searches)], ["Listing views", String(d.listing_views)], ["Contacts", String(d.contacts)]] },
+        { title: "Deals", rows: [["Chats started", String(d.chats)], ["Requests posted", String(d.requests)], ["Orders", String(d.orders)], ["Confirmed deals", String(d.confirmed_deals)], ["Repeat buyers", String(d.repeat_buyers)]] },
+        { title: "Community", rows: [["Active sellers", String(d.active_sellers)], ["Reviews", String(d.reviews)], ["Reports and disputes", String(d.reports + d.disputes)]] },
+        { title: "Money", rows: [["Protected sales", naira(d.revenue_kobo)], ["Commission earned", naira(d.commission_kobo)]] },
       ]
     : [];
   return (
-    <section aria-labelledby="analytics" className="mt-8 space-y-3">
+    <section aria-labelledby="analytics" className="mt-10 space-y-4">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <h2 id="analytics" className="text-xl font-bold">Marketplace activity</h2>
         <div className="flex items-end gap-2">
@@ -65,23 +56,33 @@ function AnalyticsPanel() {
               <option value="90">Last 90 days</option>
             </Select>
           </div>
-          <Button variant="secondary" onClick={() => void downloadAnalytics()}>Download CSV</Button>
+          <Button variant="tertiary" onClick={() => void downloadAnalytics()}>Download CSV</Button>
         </div>
       </div>
       {a.isError && <ErrorState message={a.error.message} onRetry={() => void a.refetch()} />}
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        {tiles.map(([label, value]) => (
-          <Card key={label}>
-            <p className="text-xs text-muted">{label}</p>
-            <p className="font-heading text-2xl font-extrabold">{value}</p>
-          </Card>
-        ))}
-      </div>
-      {a.data && a.data.top_empty_searches.length > 0 && (
+      {a.isPending && <Skeleton className="h-64" />}
+      {groups.length > 0 && (
+        <Card className="grid gap-x-10 gap-y-6 md:grid-cols-2">
+          {groups.map((g) => (
+            <div key={g.title}>
+              <h3 className="mb-1 text-xs font-bold uppercase tracking-wider text-muted">{g.title}</h3>
+              <dl className="divide-y divide-line">
+                {g.rows.map(([label, value]) => (
+                  <div key={label} className="flex items-baseline justify-between gap-3 py-2">
+                    <dt className="text-sm">{label}</dt>
+                    <dd className="font-heading text-lg font-extrabold tabular-nums">{value}</dd>
+                  </div>
+                ))}
+              </dl>
+            </div>
+          ))}
+        </Card>
+      )}
+      {d && d.top_empty_searches.length > 0 && (
         <div>
           <h3 className="mb-1 text-sm font-semibold">Most common searches with no results</h3>
           <ul className="flex flex-wrap gap-2 text-sm">
-            {(a.data.top_empty_searches as { query: string; count: number }[]).map((q) => (
+            {(d.top_empty_searches as { query: string; count: number }[]).map((q) => (
               <li key={q.query} className="rounded-full border border-line bg-white px-3 py-1">{q.query} ({q.count})</li>
             ))}
           </ul>
@@ -91,37 +92,64 @@ function AnalyticsPanel() {
   );
 }
 
-const tiles: { key: keyof Overview; label: string; href: string }[] = [
+const stats: { key: keyof Overview; label: string; href: string }[] = [
   { key: "users", label: "Users", href: "/admin/users" },
   { key: "sellers", label: "Sellers", href: "/admin/sellers" },
   { key: "verified_sellers", label: "Verified sellers", href: "/admin/sellers" },
   { key: "active_listings", label: "Active listings", href: "/admin/listings" },
-  { key: "pending_verifications", label: "Pending verifications", href: "/admin/verification" },
-  { key: "open_reports", label: "Open reports", href: "/admin/reports" },
-  { key: "searches_without_results", label: "Searches with no results", href: "/admin/exports" },
 ];
 
 export default function AdminOverview() {
   const overview = useApiQuery<Overview>(["admin-overview"], "/admin/overview");
+  const o = overview.data;
+  const todo: { label: string; count: number; href: string; action: string }[] = o
+    ? [
+        { label: "Seller verifications waiting for review", count: o.pending_verifications, href: "/admin/verification", action: "Review" },
+        { label: "Open reports to assess", count: o.open_reports, href: "/admin/reports", action: "Review" },
+      ]
+    : [];
   return (
     <>
       <PageHeader title="Admin overview" />
       {overview.isPending && (
-        <div role="status" aria-label="Loading" className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-          {Array.from({ length: 6 }, (_, i) => <Skeleton key={i} className="h-24" />)}
+        <div role="status" aria-label="Loading" className="space-y-4">
+          <Skeleton className="h-32" />
+          <Skeleton className="h-24" />
         </div>
       )}
       {overview.isError && <ErrorState message={overview.error.message} onRetry={() => void overview.refetch()} />}
-      {overview.data && (
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-          {tiles.map((t) => (
-            <Link key={t.key} href={t.href} className="block rounded-card focus-visible:outline-offset-4">
-              <Card className="h-full hover:border-ink">
-                <p className="text-sm text-muted">{t.label}</p>
-                <p className="font-heading text-4xl font-extrabold">{overview.data[t.key]}</p>
-              </Card>
-            </Link>
-          ))}
+      {o && (
+        <div className="space-y-6">
+          <section aria-labelledby="attention">
+            <h2 id="attention" className="mb-2 text-sm font-bold uppercase tracking-wider text-muted">Needs your attention</h2>
+            <Card className="divide-y divide-line p-0 md:p-0">
+              {todo.map((t) => (
+                <div key={t.label} className="flex items-center justify-between gap-3 px-4 py-3 md:px-5">
+                  <div className="flex items-center gap-3">
+                    <span className={t.count > 0 ? "grid size-9 place-items-center rounded-full bg-pending-bg font-heading text-lg font-extrabold text-pending-fg" : "grid size-9 place-items-center rounded-full bg-ground font-heading text-lg font-extrabold text-muted"}>{t.count}</span>
+                    <p className="text-sm font-medium">{t.label}</p>
+                  </div>
+                  {t.count > 0 ? (
+                    <Link href={t.href} className="text-sm font-semibold underline underline-offset-4">{t.action}</Link>
+                  ) : (
+                    <span className="text-sm text-muted">All clear</span>
+                  )}
+                </div>
+              ))}
+            </Card>
+          </section>
+          <section aria-label="Marketplace totals">
+            <dl className="grid grid-cols-2 divide-line rounded-card border border-line bg-white md:grid-cols-4 md:divide-x">
+              {stats.map((t, i) => (
+                <div key={t.key} className={i > 1 ? "border-t border-line p-4 md:border-t-0 md:p-5" : "p-4 md:p-5"}>
+                  <dt className="text-sm text-muted">
+                    <Link href={t.href} className="hover:underline">{t.label}</Link>
+                  </dt>
+                  <dd className="font-heading text-3xl font-extrabold tabular-nums">{o[t.key]}</dd>
+                </div>
+              ))}
+            </dl>
+          </section>
         </div>
       )}
       <AnalyticsPanel />

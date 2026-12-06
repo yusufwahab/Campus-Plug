@@ -26,6 +26,7 @@ from app.features.promotions import router as promotions
 from app.features.requests import router as plug_requests
 from app.features.verification import rep
 from app.features.verification import router as verification
+from app.features.waitlist import router as waitlist
 
 API_PREFIX = "/api/v1"
 logger = logging.getLogger("campusplug.api")
@@ -89,6 +90,7 @@ def create_app() -> FastAPI:
         reviews,
         admin_growth,
         analytics,
+        waitlist,
     ):
         api.include_router(module.router)
     app.include_router(api)

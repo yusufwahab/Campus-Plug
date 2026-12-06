@@ -14,6 +14,7 @@ from app.models.catalogue import Listing, Shop
 from app.models.identity import User
 from app.models.social import Message
 from app.models.trust import ContentHide, Report, UserWarning, VerificationSubmission
+from app.settings_store import get_setting
 
 router = APIRouter(prefix="/admin", tags=["admin"])
 
@@ -193,9 +194,19 @@ class ReportRow(BaseModel):
     status: str
     resolution: str
     created_at: str
+    reporters: int = 1  # different people with an open report on this same target
+    needs_review: bool = False  # reached the Admin-set review threshold
 
 
 def _report_row(db: DB, r: Report) -> ReportRow:
+    reporters = (
+        db.scalar(
+            select(func.count(func.distinct(Report.reporter_id))).where(
+                Report.target_type == r.target_type, Report.target_id == r.target_id, Report.status == "open"
+            )
+        )
+        or 1
+    )
     conversation_id = None
     if r.target_type == "message" and r.target_id.isdigit():
         message = db.get(Message, int(r.target_id))
@@ -210,6 +221,8 @@ def _report_row(db: DB, r: Report) -> ReportRow:
         status=r.status,
         resolution=r.resolution,
         created_at=r.created_at.isoformat(),
+        reporters=reporters,
+        needs_review=reporters >= get_setting(db, "report_review_threshold"),
     )
 
 

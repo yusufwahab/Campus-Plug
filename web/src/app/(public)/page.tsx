@@ -1,24 +1,26 @@
-import clsx from "clsx";
-import { Sparkles } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import Link from "next/link";
 import { ListingRail } from "@/components/listing/ListingCard";
 import { NearYou } from "@/components/listing/NearYou";
 import { Section } from "@/components/listing/Section";
-import { Button } from "@/components/ui/Button";
+import { HomeHero } from "@/components/layout/HomeHero";
 import { EmptyState } from "@/components/ui/States";
 import { serverApiOrNull } from "@/lib/server-api";
 import type { components } from "@/lib/api-schema";
 
+// Rendered per visit (never baked in at build time), but categories and the feed come from a short data cache instead of
+// waiting on the API and database every time.
 export const dynamic = "force-dynamic";
 
 type Category = components["schemas"]["CategoryOut"];
 type Card = components["schemas"]["ListingCard"];
 type Feed = { open_now: Card[]; new: Card[]; popular: Card[] };
 
-const tints: Record<string, string> = { peach: "bg-peach", lilac: "bg-lilac", sky: "bg-sky", butter: "bg-butter", mint: "bg-mint" };
-
 export default async function HomePage() {
-  const [categoryList, feedData] = await Promise.all([serverApiOrNull<Category[]>("/categories"), serverApiOrNull<Feed>("/home?campus=unilag")]);
+  const [categoryList, feedData] = await Promise.all([
+    serverApiOrNull<Category[]>("/categories", 300),
+    serverApiOrNull<Feed>("/home?campus=unilag", 30),
+  ]);
   // If the API is down or still waking up, keep the page up and say so, instead of a full error page.
   const unavailable = categoryList === null || feedData === null;
   const categories = categoryList ?? [];
@@ -27,23 +29,16 @@ export default async function HomePage() {
 
   return (
     <div className="space-y-10">
-      <section className="rounded-card bg-forest p-6 text-white md:p-12">
-        <p className="text-sm font-semibold uppercase tracking-wide text-lime">UNILAG marketplace</p>
-        <h1 className="mt-2 max-w-2xl text-4xl font-extrabold leading-tight md:text-6xl">Plug into trusted sellers on your campus.</h1>
-        <p className="mt-4 max-w-xl text-white/80">Find food, fashion, gadgets and services from students near you. Chat, pay safely and review.</p>
-        <div className="mt-6 flex flex-wrap gap-2">
-          <Button href="/search">Browse listings</Button>
-          <Button href="/sell" variant="tertiary" className="border-white text-white hover:bg-white/10">
-            Start selling
-          </Button>
-        </div>
-      </section>
+      <HomeHero />
 
-      <nav aria-label="Categories">
-        <ul className="grid grid-cols-2 gap-3 md:grid-cols-4 lg:grid-cols-8">
+      <nav aria-label="Categories" className="-mx-4 md:mx-0">
+        <ul className="flex gap-2 overflow-x-auto px-4 pb-1 md:flex-wrap md:overflow-visible md:px-0 [scrollbar-width:none]">
           {categories.map((c) => (
-            <li key={c.slug}>
-              <Link href={`/categories/${c.slug}`} className={clsx("flex min-h-16 items-center justify-center rounded-card px-3 text-center font-heading text-base font-bold", tints[c.tint] ?? "bg-mint")}>
+            <li key={c.slug} className="shrink-0">
+              <Link
+                href={`/categories/${c.slug}`}
+                className="inline-flex min-h-11 items-center rounded-full border border-line bg-white px-5 text-sm font-semibold transition hover:border-ink"
+              >
                 {c.name}
               </Link>
             </li>
@@ -74,17 +69,15 @@ export default async function HomePage() {
         </>
       )}
 
-      <section className="flex flex-col items-start gap-3 rounded-card bg-lilac p-6 md:flex-row md:items-center md:justify-between md:p-8">
-        <div className="flex items-start gap-3">
-          <Sparkles className="mt-1 size-6 shrink-0" aria-hidden="true" />
-          <div>
-            <h2 className="text-xl font-extrabold">Can&apos;t find it? Plug Me.</h2>
-            <p className="text-sm">Tell the campus what you need and sellers will message you.</p>
-          </div>
+      <section className="flex flex-col gap-3 rounded-card border border-line bg-white p-5 md:flex-row md:items-center md:justify-between md:p-6">
+        <div>
+          <h2 className="text-lg font-extrabold">Can&apos;t find it? Plug Me.</h2>
+          <p className="text-sm text-muted">Tell the campus what you need and sellers will message you.</p>
         </div>
-        <Button href="/requests/new" variant="secondary">
+        <Link href="/requests/new" className="inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold underline underline-offset-4">
           Post a request
-        </Button>
+          <ArrowRight className="size-4" aria-hidden="true" />
+        </Link>
       </section>
     </div>
   );

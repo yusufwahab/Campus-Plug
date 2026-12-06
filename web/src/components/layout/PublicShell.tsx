@@ -10,6 +10,7 @@ import { useMe } from "@/lib/auth";
 import { publicDesktopLinks, publicMobileNav } from "@/lib/nav";
 import { BottomNav } from "./BottomNav";
 import { LocationSelector } from "./LocationSelector";
+import { CartLink } from "./CartLink";
 import { NotificationBell } from "./NotificationBell";
 import { AnnouncementBanner } from "./AnnouncementBanner";
 import { InstallPrompt } from "./InstallPrompt";
@@ -62,23 +63,38 @@ export function PublicShell({ children }: { children: ReactNode }) {
                 <span className="hidden lg:inline">{label}</span>
               </Link>
             ))}
-            <NotificationBell />
-            {isAdmin ? (
-              <Button href="/admin">
-                <ShieldCheck className="size-4" aria-hidden="true" />
-                Admin
-              </Button>
+            <CartLink />
+            {me.data ? (
+              <>
+                <NotificationBell />
+                {isAdmin ? (
+                  <Button href="/admin">
+                    <ShieldCheck className="size-4" aria-hidden="true" />
+                    Admin
+                  </Button>
+                ) : (
+                  <Button href="/seller/start" variant="secondary">
+                    Sell
+                  </Button>
+                )}
+                <Link href="/account" aria-label="Account" className="grid size-11 place-items-center rounded-full border-2 border-ink">
+                  <UserCircle className="size-5" aria-hidden="true" />
+                </Link>
+              </>
             ) : (
-              <Button href="/seller/start" variant="secondary">
-                Sell
-              </Button>
+              !me.isPending && (
+                <>
+                  <Link href="/login" className="inline-flex min-h-11 items-center rounded-full px-4 text-sm font-semibold hover:bg-white">
+                    Sign in
+                  </Link>
+                  <Button href="/signup">Join free</Button>
+                </>
+              )
             )}
-            <Link href="/account" aria-label="Account" className="grid size-11 place-items-center rounded-full border-2 border-ink">
-              <UserCircle className="size-5" aria-hidden="true" />
-            </Link>
           </nav>
           <div className="ml-auto flex items-center gap-1 md:hidden">
             <LocationSelector />
+            <CartLink />
           </div>
         </div>
         <div className="px-4 pb-2 md:hidden">

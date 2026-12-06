@@ -258,9 +258,17 @@ export function ListingForm({ existing }: { existing?: Detail }) {
                 </div>
               ))}
               {variants.fields.length < 4 && (
-                <Button variant="tertiary" onClick={() => variants.append({ name: "", options: "" })}>
-                  <Plus className="size-4" aria-hidden="true" /> Add variant
-                </Button>
+                <div className="flex flex-wrap gap-2">
+                  <Button variant="tertiary" onClick={() => variants.append({ name: "Size", options: "S, M, L, XL" })}>
+                    <Plus className="size-4" aria-hidden="true" /> Size
+                  </Button>
+                  <Button variant="tertiary" onClick={() => variants.append({ name: "Colour", options: "Black, White" })}>
+                    <Plus className="size-4" aria-hidden="true" /> Colour
+                  </Button>
+                  <Button variant="tertiary" onClick={() => variants.append({ name: "", options: "" })}>
+                    <Plus className="size-4" aria-hidden="true" /> Other
+                  </Button>
+                </div>
               )}
             </div>
           )}
@@ -269,8 +277,27 @@ export function ListingForm({ existing }: { existing?: Detail }) {
         <Card className="space-y-4">
           <h2 className="text-lg font-bold">Service details</h2>
           <div className="grid gap-4 md:grid-cols-2">
-            <Input label="Availability" hint="For example: Weekdays after 4pm" {...form.register("availability")} />
-            <Input label="Duration (minutes)" inputMode="numeric" error={errors.duration_min?.message} {...form.register("duration_min")} />
+            <div>
+              <Input label="Availability" hint="Pick one below or type your own." {...form.register("availability")} />
+              <div className="mt-2 flex flex-wrap gap-2">
+                {["Every day", "Weekdays after 4pm", "Weekends", "By appointment"].map((a) => (
+                  <button key={a} type="button" onClick={() => form.setValue("availability", a, { shouldDirty: true })} className="min-h-9 rounded-full border border-line bg-white px-3 text-xs font-semibold hover:border-ink">
+                    {a}
+                  </button>
+                ))}
+              </div>
+            </div>
+            <Select label="How long does it take?" error={errors.duration_min?.message} {...form.register("duration_min")}>
+              <option value="">Choose a duration</option>
+              {[...new Set([15, 30, 45, 60, 90, 120, 180, 240, Number(form.getValues("duration_min")) || 0])]
+                .filter((m) => m > 0)
+                .sort((x, y) => x - y)
+                .map((m) => (
+                  <option key={m} value={m}>
+                    {m < 60 ? `${m} minutes` : m % 60 === 0 ? `${m / 60} hour${m === 60 ? "" : "s"}` : `${Math.floor(m / 60)} h ${m % 60} min`}
+                  </option>
+                ))}
+            </Select>
             <Input label="Booking deposit (₦, optional)" inputMode="decimal" error={errors.deposit?.message} {...form.register("deposit")} />
           </div>
           {!existing && (

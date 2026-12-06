@@ -61,6 +61,7 @@ test("phone numbers stay hidden until both people agree", async ({ page, browser
   await apiAs(page, "post", `/conversations/${convoId}/share-phone`, { share: false });
   await page.reload();
   await expect(page.getByText(/\+234/)).toHaveCount(0);
+  await page.getByRole("button", { name: "More options" }).click();
   await expect(page.getByRole("button", { name: "Share my number" })).toBeVisible();
   void browser;
   void info;
@@ -72,6 +73,7 @@ test("blocking stops messages and can be undone", async ({ page, browser }) => {
   await page.getByRole("link", { name: /Meat pie box/ }).first().click();
   await page.getByRole("button", { name: "Message seller" }).and(page.locator(":visible")).first().click();
   await expect(page).toHaveURL(/\/messages\/\d+$/);
+  await page.getByRole("button", { name: "More options" }).click();
   await page.getByRole("button", { name: "Block", exact: true }).click();
   await page.getByRole("dialog").getByRole("button", { name: "Block" }).click();
   await expect(page.getByText("You blocked this person").or(page.getByPlaceholder("You blocked this person"))).toBeVisible();
