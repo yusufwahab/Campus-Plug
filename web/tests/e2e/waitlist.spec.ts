@@ -54,7 +54,7 @@ test("waitlist: sign up, repeat sign-up, bad input, honeypot, and the admin list
   const row = admin.getByRole("row", { name: new RegExp(email.toLowerCase().replace(/[.]/g, "\.")) });
   await expect(row.or(admin.getByRole("listitem").filter({ hasText: email.toLowerCase() })).first()).toBeVisible();
   await expect(admin.getByText(botEmail)).toHaveCount(0);
-  await expect(admin.getByText("qr-test").first()).toBeVisible();
+  await expect(admin.getByText("qr-test").and(admin.locator(":visible")).first()).toBeVisible(); // the page renders both a card list and a table; one is hidden at any width
   await expect(admin.getByRole("button", { name: "Export CSV" })).toBeVisible();
   await admin.close();
 });

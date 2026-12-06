@@ -1,9 +1,11 @@
 "use client";
+import { Percent, ShieldOff } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 import { DataTable } from "@/components/admin/DataTable";
 import { PageHeader, SearchBar } from "@/components/admin/PageHeader";
 import { ReasonModal } from "@/components/admin/ReasonModal";
+import { ManageButton } from "@/components/ui/ActionSheet";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Field";
@@ -46,10 +48,13 @@ export default function AdminSellers() {
           { key: "l", header: "Listings", render: (s) => s.listings },
         ]}
         actions={(s) => (
-          <>
-            {s.verification_status === "verified" && <Button variant="danger" onClick={() => setBadge(s)}>Remove badge</Button>}
-            <Button variant="tertiary" onClick={() => { setCommission(s); setPercent(s.commission_override_bps === null || s.commission_override_bps === undefined ? "" : String(s.commission_override_bps / 100)); }}>Commission</Button>
-          </>
+          <ManageButton
+            title={`Manage ${s.name}`}
+            actions={[
+              { label: "Set commission", hint: "A custom rate for this seller's new orders", icon: Percent, onSelect: () => { setCommission(s); setPercent(s.commission_override_bps === null || s.commission_override_bps === undefined ? "" : String(s.commission_override_bps / 100)); } },
+              ...(s.verification_status === "verified" ? [{ label: "Remove verified badge", hint: "They lose in-app payments until verified again", icon: ShieldOff, tone: "danger" as const, onSelect: () => setBadge(s) }] : []),
+            ]}
+          />
         )}
       />
       {badge && (

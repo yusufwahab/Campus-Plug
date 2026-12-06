@@ -2,7 +2,9 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import Image from "next/image";
 import Link from "next/link";
+import { Pause, PackageX, Play, RefreshCw, Trash2 } from "lucide-react";
 import { useState } from "react";
+import { ManageButton } from "@/components/ui/ActionSheet";
 import { Badge } from "@/components/ui/Badge";
 import type { BadgeTone } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
@@ -72,13 +74,19 @@ export default function SellerListings() {
                   <Badge tone={tone[item.status] ?? "neutral"}>{item.status.replace("_", " ")}</Badge>
                 </div>
                 <p className="font-heading text-xl font-bold">{naira(item.price_kobo)}</p>
-                <div className="flex flex-wrap gap-2">
+                <div className="flex flex-wrap items-center gap-2">
                   <Button variant="tertiary" href={`/seller/listings/${item.public_id}/edit`}>Edit</Button>
-                  {item.status === "active" && <Button variant="tertiary" onClick={() => setConfirmPause(item)}>Pause</Button>}
-                  {["paused", "draft", "sold_out"].includes(item.status) && <Button variant="secondary" loading={busy} onClick={() => act(item, "status", { status: "active" }, "Listing is live")}>{item.status === "draft" ? "Publish" : "Resume"}</Button>}
-                  {item.status === "active" && <Button variant="tertiary" loading={busy} onClick={() => act(item, "status", { status: "sold_out" }, "Marked as sold out")}>Sold out</Button>}
-                  {["active", "expired"].includes(item.status) && <Button variant="tertiary" loading={busy} onClick={() => act(item, "still-available", undefined, "Renewed: still available")}>Still available</Button>}
-                  <Button variant="danger" onClick={() => setConfirmRemove(item)}>Remove</Button>
+                  <ManageButton
+                    title={item.title}
+                    subtitle={`${item.public_id} · ${item.status.replace("_", " ")}`}
+                    actions={[
+                      ...(["paused", "draft", "sold_out"].includes(item.status) ? [{ label: item.status === "draft" ? "Publish" : "Resume", hint: "Make it visible to buyers", icon: Play, onSelect: () => void act(item, "status", { status: "active" }, "Listing is live") }] : []),
+                      ...(["active", "expired"].includes(item.status) ? [{ label: "Still available", hint: "Renew it so it stays listed", icon: RefreshCw, onSelect: () => void act(item, "still-available", undefined, "Renewed: still available") }] : []),
+                      ...(item.status === "active" ? [{ label: "Mark as sold out", hint: "Buyers see it as sold out", icon: PackageX, onSelect: () => void act(item, "status", { status: "sold_out" }, "Marked as sold out") }] : []),
+                      ...(item.status === "active" ? [{ label: "Pause", hint: "Hide it until you resume; open orders are not affected", icon: Pause, onSelect: () => setConfirmPause(item) }] : []),
+                      { label: "Remove listing", hint: "Takes it off the marketplace for good", icon: Trash2, tone: "danger" as const, onSelect: () => setConfirmRemove(item) },
+                    ]}
+                  />
                 </div>
                 </div>
               </Card>

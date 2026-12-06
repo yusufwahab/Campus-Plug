@@ -253,7 +253,8 @@ test("admin suspension asks for a reason and signs the user out", async ({ page,
   await admin.page.getByLabel("Search name, email or phone").fill(email);
   await expect(admin.page.getByText(email).filter({ visible: true }).first()).toBeVisible();
   const scope = admin.page.viewportSize()!.width < 768 ? admin.page.getByRole("listitem").filter({ hasText: email }) : admin.page.getByRole("row").filter({ hasText: email });
-  await scope.getByRole("button", { name: "Suspend" }).click();
+  await scope.getByRole("button", { name: "Manage" }).click();
+  await admin.page.getByRole("dialog", { name: /^Manage / }).getByRole("button", { name: /^Suspend/ }).click();
   const modal = admin.page.getByRole("dialog");
   await modal.getByRole("button", { name: "Suspend" }).click();
   await expect(modal.getByRole("alert")).toContainText("short reason");
@@ -281,7 +282,8 @@ test("the admin console is its own place, and a warning reaches the user", async
   await admin.page.getByLabel("Search name, email or phone").fill(email);
   await expect(admin.page.getByText(email).filter({ visible: true }).first()).toBeVisible();
   const scope = admin.page.viewportSize()!.width < 768 ? admin.page.getByRole("listitem").filter({ hasText: email }) : admin.page.getByRole("row").filter({ hasText: email });
-  await scope.getByRole("button", { name: "Warn" }).click();
+  await scope.getByRole("button", { name: "Manage" }).click();
+  await admin.page.getByRole("dialog", { name: /^Manage / }).getByRole("button", { name: /^Warn/ }).click();
   const modal = admin.page.getByRole("dialog");
   await modal.getByRole("button", { name: "Send warning" }).click();
   await expect(modal.getByRole("alert")).toContainText("short reason");

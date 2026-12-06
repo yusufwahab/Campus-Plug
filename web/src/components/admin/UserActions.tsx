@@ -1,5 +1,7 @@
 "use client";
-import { Button } from "@/components/ui/Button";
+import { Ban, BadgeCheck, Building2, PauseCircle, RotateCcw, TriangleAlert } from "lucide-react";
+import { ManageButton } from "@/components/ui/ActionSheet";
+import type { SheetAction } from "@/components/ui/ActionSheet";
 import type { components } from "@/lib/api-schema";
 import type { useAction } from "@/lib/hooks";
 
@@ -35,27 +37,19 @@ export async function runUserAction(act: ReturnType<typeof useAction>, a: UserAc
 
 export function UserButtons({ user, onAction }: { user: User; onAction: (a: UserAction) => void }) {
   const isAdmin = user.role === "admin" || user.role === "super_admin";
-  return (
-    <>
-      {user.status === "active" ? (
-        <>
-          {!isAdmin && <Button variant="tertiary" onClick={() => onAction({ user, kind: "warn" })}>Warn</Button>}
-          <Button variant="tertiary" onClick={() => onAction({ user, kind: "suspended" })}>Suspend</Button>
-          <Button variant="danger" onClick={() => onAction({ user, kind: "banned" })}>Ban</Button>
-        </>
-      ) : (
-        <Button variant="secondary" onClick={() => onAction({ user, kind: "active" })}>Reactivate</Button>
-      )}
-      {!isAdmin && (
-        <>
-          <Button variant="tertiary" onClick={() => onAction({ user, kind: user.permissions.includes("verifier") ? "remove-verifier" : "verifier" })}>
-            {user.permissions.includes("verifier") ? "Remove Verifier" : "Make Verifier"}
-          </Button>
-          <Button variant="tertiary" onClick={() => onAction({ user, kind: user.permissions.includes("hall_rep") ? "remove-hall_rep" : "hall_rep" })}>
-            {user.permissions.includes("hall_rep") ? "Remove Hall Rep" : "Make Hall Rep"}
-          </Button>
-        </>
-      )}
-    </>
-  );
+  const actions: SheetAction[] = [];
+  if (user.status === "active") {
+    if (!isAdmin) actions.push({ label: "Warn", hint: "Send a warning that stays on their record", icon: TriangleAlert, group: "Account", onSelect: () => onAction({ user, kind: "warn" }) });
+    actions.push({ label: "Suspend", hint: "Sign them out until you reactivate them", icon: PauseCircle, group: "Account", tone: "danger", onSelect: () => onAction({ user, kind: "suspended" }) });
+    actions.push({ label: "Ban", hint: "For serious or repeated violations", icon: Ban, group: "Account", tone: "danger", onSelect: () => onAction({ user, kind: "banned" }) });
+  } else {
+    actions.push({ label: "Reactivate", hint: "Let them sign in again", icon: RotateCcw, group: "Account", onSelect: () => onAction({ user, kind: "active" }) });
+  }
+  if (!isAdmin) {
+    const verifier = user.permissions.includes("verifier");
+    const rep = user.permissions.includes("hall_rep");
+    actions.push({ label: verifier ? "Remove Verifier" : "Make Verifier", hint: verifier ? "They lose the verification queue" : "Can review verification submissions", icon: BadgeCheck, group: "Permissions", onSelect: () => onAction({ user, kind: verifier ? "remove-verifier" : "verifier" }) });
+    actions.push({ label: rep ? "Remove Hall Rep" : "Make Hall Rep", hint: rep ? "They lose the Hall Rep tools" : "Can onboard and vouch for sellers in their hall", icon: Building2, group: "Permissions", onSelect: () => onAction({ user, kind: rep ? "remove-hall_rep" : "hall_rep" }) });
+  }
+  return <ManageButton title={`Manage ${user.full_name}`} subtitle={user.email} actions={actions} />;
 }
