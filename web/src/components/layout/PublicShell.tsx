@@ -1,5 +1,5 @@
 "use client";
-import { Search, ShieldCheck, UserCircle } from "lucide-react";
+import { Search, ShieldCheck } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
@@ -10,6 +10,7 @@ import { useMe } from "@/lib/auth";
 import { publicDesktopLinks, publicMobileNav } from "@/lib/nav";
 import { BottomNav } from "./BottomNav";
 import { LocationSelector } from "./LocationSelector";
+import { AccountChip } from "./AccountChip";
 import { CartLink } from "./CartLink";
 import { NotificationBell } from "./NotificationBell";
 import { AnnouncementBanner } from "./AnnouncementBanner";
@@ -77,9 +78,7 @@ export function PublicShell({ children, installPrompt = true }: { children: Reac
                     Sell
                   </Button>
                 )}
-                <Link href="/account" aria-label="Account" className="grid size-11 place-items-center rounded-full border-2 border-ink">
-                  <UserCircle className="size-5" aria-hidden="true" />
-                </Link>
+                <AccountChip user={me.data} />
               </>
             ) : (
               !me.isPending && (
@@ -95,6 +94,15 @@ export function PublicShell({ children, installPrompt = true }: { children: Reac
           <div className="ml-auto flex items-center gap-1 md:hidden">
             <LocationSelector />
             <CartLink />
+            {me.data ? (
+              <AccountChip user={me.data} showName={false} />
+            ) : (
+              !me.isPending && (
+                <Link href="/login" className="inline-flex min-h-11 items-center rounded-full px-2 text-sm font-semibold">
+                  Sign in
+                </Link>
+              )
+            )}
           </div>
         </div>
         <div className="px-4 pb-2 md:hidden">

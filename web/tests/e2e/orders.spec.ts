@@ -276,3 +276,45 @@ for (const path of ["/orders", "/seller/earnings", "/seller/orders"]) {
     expect((await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa"]).analyze()).violations).toEqual([]);
   });
 }
+
+test("service booking: pick a free slot, choose where, pay; seller sees it in Bookings and moves it", async ({ page, browser }) => {
+  await login(page, "buyer1@example.com");
+  await page.goto("/search?q=Logo%20and%20flyer");
+  await page.getByRole("link", { name: /Logo and flyer design/ }).first().click();
+  await page.getByRole("button", { name: "Book now" }).filter({ visible: true }).first().click();
+  const modal = page.getByRole("dialog", { name: "Book this service" });
+  await expect(modal.getByText("Step 1 of 3")).toBeVisible();
+  // A day ahead is always open in the demo data (every day, 8 AM to 10 PM).
+  await modal.getByRole("radiogroup", { name: "Day" }).getByRole("radio").nth(1).click();
+  await modal.getByRole("radio", { name: "10:00 AM" }).click();
+  await modal.getByRole("button", { name: "Next" }).click();
+  await modal.getByLabel("Somewhere else on campus").check();
+  await modal.getByLabel("Where on campus?").fill("Faculty of Science");
+  await modal.getByRole("button", { name: "Next" }).click();
+  await expect(modal.getByText("Faculty of Science")).toBeVisible();
+  await expect(modal.getByText(/10:00 AM/)).toBeVisible();
+  await modal.getByRole("button", { name: "Continue to checkout" }).click();
+  await expect(page).toHaveURL(/\/checkout\/CP-O-\d+$/);
+  const orderId = page.url().split("/").pop()!;
+  await payInTestMode(page, "₦10,000");
+
+  const seller = await otherRole(browser, page, "seller.verified@example.com");
+  await seller.page.goto("/seller/bookings");
+  await expect(seller.page.getByRole("link", { name: /Logo and flyer design/ }).first()).toContainText("Faculty of Science");
+  await seller.page.goto(`/seller/orders/${orderId}`);
+  await seller.page.getByRole("button", { name: "Accept order" }).click();
+  await expect(seller.page.getByText("Order updated").first()).toBeVisible();
+
+  // The buyer asks to move it; the seller accepts.
+  await page.goto(`/orders/${orderId}`);
+  await page.getByRole("button", { name: "Suggest a new time" }).click();
+  const move = page.getByRole("dialog", { name: "Suggest a new time" });
+  await move.getByRole("radiogroup", { name: "Day" }).getByRole("radio").nth(2).click();
+  await move.getByRole("button", { name: "2:00 PM", exact: true }).click();
+  await expect(page.getByText("You suggested a new time")).toBeVisible();
+  await seller.page.reload();
+  await seller.page.getByRole("button", { name: "Accept new time" }).click();
+  await expect(seller.page.getByText("Booking moved").first()).toBeVisible();
+  await expect(seller.page.getByLabel("Booking")).toContainText("2:00 PM");
+  await seller.ctx.close();
+});

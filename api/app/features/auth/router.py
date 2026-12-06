@@ -3,7 +3,7 @@ from datetime import timedelta
 
 import jwt
 from fastapi import APIRouter, Depends, HTTPException
-from sqlalchemy import select
+from sqlalchemy import func, or_, select
 
 from app.adapters.email import get_email
 from app.config import get_settings
@@ -11,6 +11,8 @@ from app.db import utcnow
 from app.deps import DB, CurrentUser
 from app.email_templates import code_email, reset_email
 from app.features.auth.schemas import (
+    CodeStartIn,
+    CodeVerifyIn,
     EmailCodeIn,
     ForgotIn,
     LoginIn,
@@ -21,10 +23,13 @@ from app.features.auth.schemas import (
     ProfileIn,
     ResetIn,
     SignupIn,
+    SummaryOut,
     TokenOut,
     UserOut,
 )
+from app.models.commerce import Order
 from app.models.identity import ADMIN_ROLES, Campus, EmailCode, Location, User, UserPermission
+from app.models.social import Conversation, Message, Notification
 from app.ratelimit import rate_limit
 from app.security import (
     create_token,
@@ -44,6 +49,7 @@ def user_out(db: DB, user: User) -> UserOut:
     perms = list(db.scalars(select(UserPermission.permission).where(UserPermission.user_id == user.id)))
     out = UserOut.model_validate(user)
     out.permissions = perms
+    out.has_password = bool(user.password_hash)
     return out
 
 
@@ -121,6 +127,46 @@ def _send_code(db: DB, user: User) -> str:
     return code
 
 
+@router.post("/auth/code/start", dependencies=[Depends(rate_limit("code-start", 10, 3600))])
+def code_start(body: CodeStartIn, db: DB) -> dict[str, str | None]:
+    """Quick account for buyers: email a 6-digit code, no password. Creates the account when the email is new."""
+    email = body.email.lower()
+    user = db.scalar(select(User).where(User.email == email))
+    if user is None:
+        if not body.full_name:
+            raise HTTPException(422, "Enter your name to create your account.")
+        user = User(email=email, full_name=body.full_name, phone=body.phone)
+        db.add(user)
+        db.commit()
+    code = None
+    # Admins always sign in with a password and an authenticator code; inactive accounts get nothing.
+    if user.deleted_at is None and user.status == "active" and user.role not in ADMIN_ROLES:
+        code = _send_code(db, user)
+    settings = get_settings()
+    exposed = code if settings.expose_dev_codes and not settings.is_production else None
+    return {"status": "sent", "dev_code": exposed}
+
+
+@router.post("/auth/code/verify", response_model=TokenOut, dependencies=[Depends(rate_limit("code-verify", 10, 300))])
+def code_verify(body: CodeVerifyIn, db: DB) -> TokenOut:
+    user = db.scalar(select(User).where(User.email == body.email.lower()))
+    if user is None or user.deleted_at is not None or user.role in ADMIN_ROLES:
+        raise HTTPException(400, "That code is not correct.")
+    if user.status != "active":
+        raise HTTPException(403, "This account is not active.")
+    row = db.scalar(select(EmailCode).where(EmailCode.user_id == user.id, EmailCode.used.is_(False)).order_by(EmailCode.id.desc()).limit(1))
+    if row is None or row.expires_at < utcnow() or row.attempts >= 5:
+        raise HTTPException(400, "That code has expired. Request a new one.")
+    row.attempts += 1
+    if row.code_hash != hash_code(body.code):
+        db.commit()
+        raise HTTPException(400, "That code is not correct.")
+    row.used = True
+    user.email_verified = True  # the code proves they own the mailbox
+    db.commit()
+    return TokenOut(token=create_token(str(user.id), role=user.role))
+
+
 @router.post("/auth/email/send", dependencies=[Depends(rate_limit("email-code", 5, 3600))])
 def email_send(user: CurrentUser, db: DB) -> dict[str, str | None]:
     if user.email_verified:
@@ -152,6 +198,27 @@ def me(user: CurrentUser, db: DB) -> UserOut:
     return user_out(db, user)
 
 
+@router.get("/me/summary", response_model=SummaryOut)
+def my_summary(user: CurrentUser, db: DB) -> SummaryOut:
+    """Small counts for the signed-in home strip."""
+    active = ("paid", "accepted", "preparing", "ready", "delivered", "disputed")
+    orders = db.scalar(select(func.count()).select_from(Order).where(Order.buyer_id == user.id, Order.status.in_(active))) or 0
+    convos = select(Conversation.id).where(or_(Conversation.buyer_id == user.id, Conversation.seller_user_id == user.id))
+    messages = (
+        db.scalar(
+            select(func.count())
+            .select_from(Message)
+            .where(Message.conversation_id.in_(convos), Message.sender_id != user.id, Message.read_at.is_(None))
+        )
+        or 0
+    )
+    notes = (
+        db.scalar(select(func.count()).select_from(Notification).where(Notification.user_id == user.id, Notification.read_at.is_(None)))
+        or 0
+    )
+    return SummaryOut(active_orders=orders, unread_messages=messages, unread_notifications=notes)
+
+
 @router.patch("/me", response_model=UserOut)
 def update_me(body: ProfileIn, user: CurrentUser, db: DB) -> UserOut:
     for field, value in body.model_dump(exclude_none=True).items():
@@ -176,7 +243,7 @@ def onboarding(body: OnboardingIn, user: CurrentUser, db: DB) -> UserOut:
 
 @router.post("/me/password", status_code=204)
 def change_password(body: PasswordChangeIn, user: CurrentUser, db: DB) -> None:
-    if not verify_password(body.current_password, user.password_hash):
+    if user.password_hash and not verify_password(body.current_password, user.password_hash):
         raise HTTPException(400, "Your current password is not correct.")
     user.password_hash = hash_password(body.new_password)
     db.commit()

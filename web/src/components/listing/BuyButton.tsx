@@ -7,6 +7,7 @@ import { SignInPrompt } from "@/components/auth/SignInPrompt";
 import { Button } from "@/components/ui/Button";
 import { Input, Textarea } from "@/components/ui/Field";
 import { Modal } from "@/components/ui/Modal";
+import { BookService } from "./BookService";
 import { ApiError, api } from "@/lib/api";
 import { useMe } from "@/lib/auth";
 import { naira } from "@/lib/format";
@@ -23,6 +24,8 @@ type Props = {
   sellerVerified: boolean;
   durationMin?: number | null;
   availability?: string | null;
+  /** Services with weekly hours use the step-by-step slot picker. */
+  hasHours?: boolean;
   className?: string;
 };
 
@@ -92,8 +95,11 @@ export function BuyButton(p: Props) {
         <ShoppingBag className="size-4" aria-hidden="true" />
         {verb} now
       </Button>
-      <SignInPrompt open={prompt} onClose={() => setPrompt(false)} reason={isService ? "book this service" : "buy this item"} />
+      <SignInPrompt open={prompt} onClose={() => setPrompt(false)} reason={isService ? "book this service" : "buy this item"} onSignedIn={() => setOpen(true)} />
       <Modal open={open} title={isService ? "Book this service" : "Choose how you get it"} onClose={() => setOpen(false)} dirty={note.length > 0}>
+        {isService && p.hasHours ? (
+          open && <BookService listingId={p.listingId} priceKobo={p.priceKobo} depositKobo={p.depositKobo} />
+        ) : (
         <form onSubmit={start} className="space-y-4" noValidate>
           {!isService ? (
             <fieldset>
@@ -141,6 +147,7 @@ export function BuyButton(p: Props) {
           <FormError message={error} />
           <Button type="submit" className="w-full" loading={busy}>Continue to checkout</Button>
         </form>
+        )}
       </Modal>
     </>
   );

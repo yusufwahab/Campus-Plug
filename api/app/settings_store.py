@@ -20,6 +20,8 @@ DEFAULTS: dict[str, Any] = {
     "dispute_response_hours": 48,
     "service_cancel_hours": 24,
     "pending_payment_hours": 24,
+    "booking_notice_minutes": 60,  # earliest a service can be booked, counted from now
+    "booking_days_ahead": 14,  # how far ahead service slots are offered
     "trusted_min_confirmed_deals": 10,
     "trusted_min_rating_x10": 45,
     "allow_vendors": False,

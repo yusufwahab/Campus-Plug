@@ -1,7 +1,9 @@
 from datetime import datetime
 from typing import Literal
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
+
+from app.features.catalogue.schemas import contains_room_number
 
 
 class OrderCreate(BaseModel):
@@ -10,8 +12,17 @@ class OrderCreate(BaseModel):
     quantity: int = Field(default=1, ge=1, le=1000)
     fulfilment: Literal["pickup", "delivery"] = "pickup"
     booking_at: datetime | None = None
+    booking_place: Literal["seller", "buyer", "campus"] | None = None
+    booking_place_note: str = Field(default="", max_length=120)
     note: str = Field(default="", max_length=300)
     promo_code: str | None = Field(default=None, max_length=40)
+
+    @field_validator("booking_place_note")
+    @classmethod
+    def _no_room_numbers(cls, v: str) -> str:
+        if contains_room_number(v):
+            raise ValueError("Do not include exact room numbers. Name the hall, faculty or area, and share the exact spot in chat.")
+        return v.strip()
 
 
 class OfflineDealIn(BaseModel):
@@ -19,6 +30,26 @@ class OfflineDealIn(BaseModel):
     agreed_price_kobo: int = Field(gt=0, le=100_000_000)
     quantity: int = Field(default=1, ge=1, le=1000)
     note: str = Field(default="", max_length=300)
+
+
+class RescheduleIn(BaseModel):
+    booking_at: datetime
+
+
+class SlotOut(BaseModel):
+    at: str
+    label: str
+
+
+class DayOut(BaseModel):
+    date: str
+    slots: list[SlotOut]
+
+
+class AvailabilityOut(BaseModel):
+    duration_min: int
+    places: list[str]
+    days: list[DayOut]
 
 
 class CancelIn(BaseModel):
@@ -80,6 +111,10 @@ class OrderOut(BaseModel):
     buyer_total_kobo: int
     fulfilment: str
     booking_at: str | None
+    booking_place: str | None = None
+    booking_place_note: str = ""
+    proposed_booking_at: str | None = None
+    proposed_by_me: bool = False
     deposit_only: bool
     protected: bool
     payment_method: str

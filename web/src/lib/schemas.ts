@@ -22,6 +22,6 @@ export const codeSchema = z.object({ code: z.string().regex(/^\d{6}$/, "Enter th
 export const profileSchema = z.object({ full_name: z.string().min(2, "Enter your name") });
 
 export const passwordSchema = z.object({
-  current_password: z.string().min(1, "Enter your current password"),
+  current_password: z.string(), // empty for quick accounts; the API checks it when a password exists
   new_password: z.string().min(8, "Use at least 8 characters"),
 });

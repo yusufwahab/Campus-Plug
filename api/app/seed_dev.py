@@ -114,6 +114,12 @@ def seed_marketplace(db: Session) -> None:
                 delivery_fee_kobo=50000 if kind == "product" else 0,
                 expires_at=utcnow() + timedelta(days=30),
                 views=(i * 7) % 40,
+                # Services: open every day 8 AM to 10 PM in one-hour slots, three at a time, anywhere on campus.
+                hours=[{"day": d, "start": "08:00", "end": "22:00"} for d in range(7)] if kind == "service" else [],
+                duration_min=60 if kind == "service" else None,
+                capacity=3,
+                places=["seller", "buyer", "campus"] if kind == "service" else ["seller"],
+                availability="Every day 8:00 AM–10:00 PM" if kind == "service" else None,
             )
         )
     db.commit()

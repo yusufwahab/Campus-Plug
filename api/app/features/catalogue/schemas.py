@@ -16,6 +16,24 @@ class VariantIn(BaseModel):
     options: list[str] = Field(min_length=1, max_length=12)
 
 
+TIME = r"^([01]\d|2[0-3]):[0-5]\d$"
+Place = Literal["seller", "buyer", "campus"]
+
+
+class HoursIn(BaseModel):
+    """One block of opening time in the week. day: 0 Monday ... 6 Sunday, times in Lagos time."""
+
+    day: int = Field(ge=0, le=6)
+    start: str = Field(pattern=TIME)
+    end: str = Field(pattern=TIME)
+
+    @model_validator(mode="after")
+    def _order(self) -> "HoursIn":
+        if self.end <= self.start:
+            raise ValueError("Closing time must be after opening time")
+        return self
+
+
 class PackageIn(BaseModel):
     name: str = Field(min_length=1, max_length=60)
     price_kobo: int = Field(gt=0)
@@ -44,6 +62,9 @@ class ListingIn(BaseModel):
     duration_min: int | None = Field(default=None, gt=0, le=1440)
     deposit_kobo: int | None = Field(default=None, gt=0)
     packages: list[PackageIn] = Field(default_factory=list, max_length=6)
+    hours: list[HoursIn] = Field(default_factory=list, max_length=21)
+    capacity: int = Field(default=1, ge=1, le=20)
+    places: list[Place] = Field(default_factory=lambda: ["seller"], min_length=1, max_length=3)
 
     @field_validator("title", "description")
     @classmethod
@@ -77,6 +98,10 @@ class ListingPatch(BaseModel):
     delivery_fee_kobo: int | None = Field(default=None, ge=0)
     availability: str | None = Field(default=None, max_length=200)
     deposit_kobo: int | None = Field(default=None, gt=0)
+    duration_min: int | None = Field(default=None, gt=0, le=1440)
+    hours: list[HoursIn] | None = Field(default=None, max_length=21)
+    capacity: int | None = Field(default=None, ge=1, le=20)
+    places: list[Place] | None = Field(default=None, min_length=1, max_length=3)
 
     @field_validator("title", "description")
     @classmethod
@@ -162,6 +187,9 @@ class ListingDetail(ListingCard):
     duration_min: int | None
     deposit_kobo: int | None
     packages: list[dict]
+    hours: list[dict]
+    capacity: int
+    places: list[str]
     images: list[ImageOut]
     seller: SellerOut
     expires_at: str | None

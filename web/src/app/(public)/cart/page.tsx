@@ -48,8 +48,8 @@ export default function CartPage() {
   };
   const total = groups.reduce((n, g) => n + g.lines.reduce((m, l) => m + l.qty * l.priceKobo, 0) + deliveryFor(g.lines, g.slug), 0);
 
-  async function checkout() {
-    if (!me.data) return setPrompt(true);
+  async function checkout(signedIn = false) {
+    if (!me.data && !signedIn) return setPrompt(true);
     setBusy(true);
     setError(null);
     const created: string[] = [];
@@ -148,7 +148,7 @@ export default function CartPage() {
           Place orders and pay
         </Button>
       </Card>
-      <SignInPrompt open={prompt} onClose={() => setPrompt(false)} reason="check out" />
+      <SignInPrompt open={prompt} onClose={() => setPrompt(false)} reason="check out" onSignedIn={() => void checkout(true)} />
     </div>
   );
 }

@@ -275,7 +275,7 @@ test("the admin console is its own place, and a warning reaches the user", async
 
   // From the customer site an admin has a clear way back to the console.
   await admin.page.goto("/account");
-  await admin.page.getByRole("link", { name: "Open Admin console" }).click();
+  await admin.page.getByRole("link", { name: /^Admin console/ }).click();
   await expect(admin.page).toHaveURL(/\/admin$/);
 
   await admin.page.goto("/admin/users");
@@ -294,7 +294,7 @@ test("the admin console is its own place, and a warning reaches the user", async
   await page.goto("/notifications");
   await expect(page.getByText("Misleading photos on a listing").first()).toBeVisible(); // told why
   await page.goto("/account");
-  await expect(page.getByRole("heading", { name: "Account" })).toBeVisible(); // still signed in: a warning is not a suspension
+  await expect(page.getByRole("heading", { name: "My account" })).toBeVisible(); // still signed in: a warning is not a suspension
 
   await admin.page.goto("/admin/exports");
   for (const title of ["Orders", "Payments", "Payouts", "Ledger"]) await expect(admin.page.getByRole("heading", { name: title })).toBeVisible();

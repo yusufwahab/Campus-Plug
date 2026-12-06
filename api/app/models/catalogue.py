@@ -78,6 +78,10 @@ class Listing(Base):
     duration_min: Mapped[int | None] = mapped_column(Integer)
     deposit_kobo: Mapped[int | None] = mapped_column(Integer)
     packages: Mapped[Any] = mapped_column(JSON, default=list)
+    # Services: weekly hours [{"day": 0-6 (Mon-Sun), "start": "16:00", "end": "21:00"}], bookings at once, and where it happens.
+    hours: Mapped[Any] = mapped_column(JSON, default=list)
+    capacity: Mapped[int] = mapped_column(Integer, default=1)
+    places: Mapped[Any] = mapped_column(JSON, default=lambda: ["seller"])  # seller | buyer | campus
     open_now: Mapped[bool] = mapped_column(Boolean, default=True)
     views: Mapped[int] = mapped_column(Integer, default=0)
     previous_price_kobo: Mapped[int | None] = mapped_column(Integer)

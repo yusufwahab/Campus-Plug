@@ -113,7 +113,7 @@ export default async function ListingPage({ params }: { params: Promise<{ id: st
             </p>
           )}
           <div className="hidden gap-2 lg:grid">
-            <BuyButton listingId={l.public_id} type={l.type} priceKobo={l.price_kobo} depositKobo={l.deposit_kobo} fulfilment={l.fulfilment} deliveryFeeKobo={l.delivery_fee_kobo} quantityAvailable={l.quantity} preorder={l.preorder} sellerVerified={seller.verification_status === "verified"} durationMin={l.duration_min} availability={l.availability} className="w-full" />
+            <BuyButton listingId={l.public_id} type={l.type} priceKobo={l.price_kobo} depositKobo={l.deposit_kobo} fulfilment={l.fulfilment} deliveryFeeKobo={l.delivery_fee_kobo} quantityAvailable={l.quantity} preorder={l.preorder} sellerVerified={seller.verification_status === "verified"} durationMin={l.duration_min} availability={l.availability} hasHours={(l.hours?.length ?? 0) > 0} className="w-full" />
             {l.type === "product" && seller.verification_status === "verified" && l.status !== "sold_out" && (
               <AddToCartButton className="w-full" line={{ id: l.public_id, title: l.title, priceKobo: l.price_kobo, max: l.quantity, preorder: l.preorder, image: l.image_url, shopSlug: seller.slug, shopName: seller.name, fulfilment: l.fulfilment as "pickup" | "delivery" | "both", deliveryFeeKobo: l.delivery_fee_kobo }} />
             )}
@@ -161,7 +161,7 @@ export default async function ListingPage({ params }: { params: Promise<{ id: st
       <div className="fixed inset-x-0 bottom-[calc(3.5rem+env(safe-area-inset-bottom))] z-30 flex items-center gap-3 border-t border-line bg-white p-3 md:bottom-0 lg:hidden">
         <p className="min-w-0 flex-1 truncate font-heading text-lg font-extrabold">{price}</p>
         <MessageButton listingId={l.public_id} className="flex-1" />
-        <BuyButton listingId={l.public_id} type={l.type} priceKobo={l.price_kobo} depositKobo={l.deposit_kobo} fulfilment={l.fulfilment} deliveryFeeKobo={l.delivery_fee_kobo} quantityAvailable={l.quantity} preorder={l.preorder} sellerVerified={seller.verification_status === "verified"} durationMin={l.duration_min} availability={l.availability} className="flex-1" />
+        <BuyButton listingId={l.public_id} type={l.type} priceKobo={l.price_kobo} depositKobo={l.deposit_kobo} fulfilment={l.fulfilment} deliveryFeeKobo={l.delivery_fee_kobo} quantityAvailable={l.quantity} preorder={l.preorder} sellerVerified={seller.verification_status === "verified"} durationMin={l.duration_min} availability={l.availability} hasHours={(l.hours?.length ?? 0) > 0} className="flex-1" />
       </div>
     </article>
   );

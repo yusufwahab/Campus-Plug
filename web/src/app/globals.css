@@ -93,3 +93,15 @@ label,
   touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
 }
+
+/* Intro slides: a short fade and rise as each one appears. */
+@keyframes introIn {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}

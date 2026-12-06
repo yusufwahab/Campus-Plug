@@ -13,6 +13,7 @@ import { Skeleton } from "@/components/ui/Skeleton";
 import { ErrorState } from "@/components/ui/States";
 import { ApiError, api } from "@/lib/api";
 import { RequireAuth } from "@/lib/auth";
+import { bookingWhen } from "@/lib/booking";
 import { naira } from "@/lib/format";
 
 function useOnline() {
@@ -67,7 +68,7 @@ function Checkout() {
         </div>
         <p className="text-sm text-muted">
           From {o.other_party} · {o.fulfilment === "delivery" ? "Delivered to your hall" : "Pickup"}
-          {o.booking_at && ` · Booking ${new Date(o.booking_at).toLocaleString("en-NG")}`}
+          {o.booking_at && ` · ${bookingWhen(o.booking_at)}`}
         </p>
         <BuyerBreakdown o={o} />
         {o.deposit_only && <p className="text-xs text-muted">The remaining balance is paid to the seller directly on the day.</p>}

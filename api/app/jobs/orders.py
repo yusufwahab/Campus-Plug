@@ -122,3 +122,33 @@ def reminders(db: Session, payload: dict) -> None:
                 "Confirm delivery or report a problem. It confirms automatically soon.",
                 url,
             )
+
+
+@handler("booking_reminders", every=timedelta(minutes=15))
+def booking_reminders(db: Session, payload: dict) -> None:
+    """Reminds both sides about a service booking the day before and an hour before."""
+    from app.features.orders.booking import when
+
+    now = utcnow()
+    upcoming = db.scalars(
+        select(Order).where(
+            Order.listing_type == "service",
+            Order.status.in_(("paid", "accepted", "preparing", "ready")),
+            Order.booking_at.is_not(None),
+            Order.booking_at > now,
+            Order.booking_at <= now + timedelta(hours=24),
+            Order.reminders_sent < 2,
+        )
+    )
+    for order in upcoming:
+        soon = order.booking_at - now <= timedelta(hours=1)
+        if not soon and order.reminders_sent >= 1:
+            continue
+        shop = db.get(Shop, order.shop_id)
+        title = f"{'In an hour' if soon else 'Coming up'}: {order.listing_title}"
+        body = f"Your booking is {when(order.booking_at)}."
+        notify(db, order.buyer_id, "order.reminder", title, body, f"/orders/{order.public_id}")
+        if shop is not None:
+            notify(db, shop.user_id, "order.reminder", title, body, f"/seller/orders/{order.public_id}")
+        order.reminders_sent = 2 if soon else 1
+    db.commit()

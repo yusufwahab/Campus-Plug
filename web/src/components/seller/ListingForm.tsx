@@ -18,6 +18,10 @@ import { ApiError, api } from "@/lib/api";
 import type { components } from "@/lib/api-schema";
 import { naira, nairaToKobo } from "@/lib/format";
 import { compressImage } from "@/lib/image";
+import { hoursSummary } from "@/lib/booking";
+import type { HoursBlock, Place } from "@/lib/booking";
+import { HoursEditor } from "./HoursEditor";
+import type { BookingSettings } from "./HoursEditor";
 
 type Category = components["schemas"]["CategoryOut"];
 type Location = components["schemas"]["LocationOut"];
@@ -85,6 +89,11 @@ export function ListingForm({ existing }: { existing?: Detail }) {
   const [previews, setPreviews] = useState<string[]>([]);
   const [preview, setPreview] = useState(false);
   const [submitting, setSubmitting] = useState<"publish" | "draft" | null>(null);
+  const [booking, setBooking] = useState<BookingSettings>({
+    hours: (existing?.hours as HoursBlock[] | undefined) ?? [],
+    capacity: existing?.capacity ?? 1,
+    places: (existing?.places as Place[] | undefined) ?? ["seller"],
+  });
 
   const categories = useQuery({ queryKey: ["categories"], queryFn: () => api<Category[]>("/categories") });
   const locations = useQuery({ queryKey: ["locations"], queryFn: () => api<Location[]>("/locations") });
@@ -132,10 +141,12 @@ export function ListingForm({ existing }: { existing?: Detail }) {
       if (!edit) body.variants = v.variants.map((x) => ({ name: x.name, options: x.options.split(",").map((o) => o.trim()).filter(Boolean) }));
     } else {
       Object.assign(body, {
-        availability: v.availability || null, deposit_kobo: k(v.deposit),
+        // With weekly hours set, the short availability text is written from them so cards and search stay in step.
+        availability: booking.hours.length ? hoursSummary(booking.hours).slice(0, 200) : v.availability || null,
+        deposit_kobo: k(v.deposit), duration_min: v.duration_min ? Number(v.duration_min) : null,
+        hours: booking.hours, capacity: booking.capacity, places: booking.places,
       });
       if (!edit) {
-        body.duration_min = v.duration_min ? Number(v.duration_min) : null;
         body.packages = v.packages.map((x) => ({ name: x.name, price_kobo: nairaToKobo(Number(x.price)), description: x.description }));
       }
     }
@@ -277,17 +288,7 @@ export function ListingForm({ existing }: { existing?: Detail }) {
         <Card className="space-y-4">
           <h2 className="text-lg font-bold">Service details</h2>
           <div className="grid gap-4 md:grid-cols-2">
-            <div>
-              <Input label="Availability" hint="Pick one below or type your own." {...form.register("availability")} />
-              <div className="mt-2 flex flex-wrap gap-2">
-                {["Every day", "Weekdays after 4pm", "Weekends", "By appointment"].map((a) => (
-                  <button key={a} type="button" onClick={() => form.setValue("availability", a, { shouldDirty: true })} className="min-h-9 rounded-full border border-line bg-white px-3 text-xs font-semibold hover:border-ink">
-                    {a}
-                  </button>
-                ))}
-              </div>
-            </div>
-            <Select label="How long does it take?" error={errors.duration_min?.message} {...form.register("duration_min")}>
+            <Select label="How long does it take?" hint="Each booking takes one slot of this length." error={errors.duration_min?.message} {...form.register("duration_min")}>
               <option value="">Choose a duration</option>
               {[...new Set([15, 30, 45, 60, 90, 120, 180, 240, Number(form.getValues("duration_min")) || 0])]
                 .filter((m) => m > 0)
@@ -298,8 +299,9 @@ export function ListingForm({ existing }: { existing?: Detail }) {
                   </option>
                 ))}
             </Select>
-            <Input label="Booking deposit (₦, optional)" inputMode="decimal" error={errors.deposit?.message} {...form.register("deposit")} />
+            <Input label="Booking deposit (₦, optional)" inputMode="decimal" hint="Paid now and held safely. The rest is paid to you directly." error={errors.deposit?.message} {...form.register("deposit")} />
           </div>
+          <HoursEditor value={booking} onChange={setBooking} />
           {!existing && (
             <div className="space-y-3">
               <h3 className="text-sm font-semibold">Packages</h3>

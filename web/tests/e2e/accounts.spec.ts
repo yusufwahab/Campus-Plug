@@ -6,7 +6,7 @@ test("guest is sent to sign in and returned afterwards", async ({ page }) => {
   await page.goto("/account");
   await expect(page).toHaveURL(/\/login\?next=%2Faccount/);
   await login(page, "buyer1@example.com", "/account");
-  await expect(page.getByRole("heading", { name: "Account", exact: true })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "My account", exact: true })).toBeVisible();
 });
 
 test("wrong password shows an inline error", async ({ page }) => {
@@ -75,7 +75,7 @@ test("admin password alone does not open the admin area", async ({ page }) => {
   await expect(page).toHaveURL(/\/login/);
 });
 
-for (const path of ["/login", "/signup", "/forgot-password"]) {
+for (const path of ["/login", "/signup", "/signup?as=buyer", "/signup?as=seller", "/forgot-password"]) {
   test(`accessibility: ${path}`, async ({ page }) => {
     await page.goto(path);
     const results = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa"]).analyze();
@@ -84,7 +84,7 @@ for (const path of ["/login", "/signup", "/forgot-password"]) {
 }
 
 test("password fields can be shown and hidden", async ({ page }) => {
-  for (const path of ["/login", "/signup"]) {
+  for (const path of ["/login", "/signup?as=seller"]) {
     await page.goto(path);
     const field = page.getByLabel("Password", { exact: true });
     await field.fill("my-secret-pass");
@@ -96,4 +96,34 @@ test("password fields can be shown and hidden", async ({ page }) => {
     await expect(field).toHaveAttribute("type", "password");
     await expect(field).toHaveValue("my-secret-pass"); // toggling never clears what was typed
   }
+});
+
+test("sign-up starts by asking buy or sell, and a buyer joins with just an emailed code", async ({ page }) => {
+  await page.goto("/signup");
+  await page.getByRole("link", { name: /I want to buy/ }).click();
+  await expect(page.getByRole("heading", { name: "Create your buyer account" })).toBeVisible();
+  const email = `quick.${Date.now()}@example.com`;
+  await page.getByLabel("Your name").fill("Quick Buyer");
+  await page.getByLabel("Email").fill(email);
+  await page.getByRole("button", { name: "Create account" }).click();
+  await page.getByLabel("6-digit code").fill(await page.getByTestId("dev-code").innerText());
+  await page.getByRole("button", { name: "Continue" }).click();
+  await expect(page).toHaveURL(/\/$/);
+  // Signed in is obvious: a greeting on home and the account marker in the header.
+  await expect(page.getByRole("heading", { name: "Welcome back, Quick" })).toBeVisible();
+  await page.goto("/account");
+  await expect(page.getByText("Signed in as Quick Buyer")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Set a password (optional)" })).toBeVisible();
+
+  // Next time they can sign in with a code too.
+  await page.getByRole("button", { name: "Sign out" }).click();
+  await page.getByRole("dialog").getByRole("button", { name: "Sign out" }).click();
+  await page.goto("/login");
+  await page.getByRole("button", { name: "Email me a code instead" }).click();
+  await page.getByLabel("Email").fill(email);
+  await page.getByRole("button", { name: "Email me a code" }).click();
+  await page.getByLabel("6-digit code").fill(await page.getByTestId("dev-code").innerText());
+  await page.getByRole("button", { name: "Continue" }).click();
+  await expect(page).toHaveURL(/\/$/);
+  await expect(page.getByRole("link", { name: /signed in as Quick Buyer/ }).filter({ visible: true })).toBeVisible();
 });

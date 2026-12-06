@@ -1,4 +1,4 @@
-from datetime import timedelta
+from datetime import UTC, timedelta
 from typing import Annotated, Any
 
 from fastapi import APIRouter, Depends, File, Form, HTTPException, Request, Response, UploadFile
@@ -14,7 +14,9 @@ from app.db import utcnow
 from app.deps import DB, CurrentUser, SellerUser
 from app.features.orders import disputes, service
 from app.features.orders.schemas import (
+    AvailabilityOut,
     CancelIn,
+    DayOut,
     DisputeOut,
     EarningsOut,
     EventOut,
@@ -23,7 +25,9 @@ from app.features.orders.schemas import (
     OrderOut,
     PayOut,
     ProblemIn,
+    RescheduleIn,
     RespondIn,
+    SlotOut,
     StageIn,
 )
 from app.features.promotions import purchases
@@ -62,9 +66,14 @@ def load(db: Session, user: User, public_id: str) -> tuple[Order, str]:
     return order, role
 
 
+RESCHEDULABLE = ("paid", "accepted", "preparing", "ready")
+
+
 def _actions(db: Session, order: Order, role: str) -> list[str]:
     s, out = order.status, []
     is_app = order.payment_method == "app"
+    if role in ("buyer", "seller") and order.listing_type == "service" and s in RESCHEDULABLE and order.booking_at is not None:
+        out.append("reschedule" if order.proposed_booking_at is None else "reschedule_pending")
     if role == "buyer":
         if s == "pending_payment":
             out += ["pay", "cancel"]
@@ -138,6 +147,10 @@ def order_out(db: Session, order: Order, viewer: User, role: str) -> OrderOut:
         buyer_total_kobo=order.buyer_total_kobo,
         fulfilment=order.fulfilment,
         booking_at=order.booking_at.isoformat() if order.booking_at else None,
+        booking_place=order.booking_place,
+        booking_place_note=order.booking_place_note or "",
+        proposed_booking_at=order.proposed_booking_at.isoformat() if order.proposed_booking_at else None,
+        proposed_by_me=order.proposed_by_id == viewer.id,
         deposit_only=order.deposit_only,
         protected=order.protected,
         payment_method=order.payment_method,
@@ -229,7 +242,8 @@ def _create(body: OrderCreate, user: User, db: Session) -> OrderOut:
             db, user, listing, body.promo_code, agreed_unit if agreed_unit is not None else listing.price_kobo, quantity
         )
     order = service.create_order(
-        db, buyer=user, listing=listing, quantity=quantity, fulfilment=fulfilment, booking_at=body.booking_at, agreed_unit_price_kobo=agreed_unit,
+        db, buyer=user, listing=listing, quantity=quantity, fulfilment=fulfilment, booking_at=body.booking_at,
+        booking_place=body.booking_place, booking_place_note=body.booking_place_note, agreed_unit_price_kobo=agreed_unit,
         agreed_delivery_fee_kobo=agreed_delivery, conversation_id=convo_id, request_message_id=request_message_id, note=body.note, **extra,
     )  # fmt: skip
     if order.promo_code_id is not None:
@@ -613,3 +627,120 @@ def earnings(user: SellerUser, db: DB) -> EarningsOut:
 @router.get("/banks")
 def banks() -> list[str]:
     return sorted(BANKS)
+
+
+# ---- service bookings: open slots and rescheduling ------------------------------------------------------------------
+
+
+@router.get("/listings/{public_id}/availability", response_model=AvailabilityOut)
+def availability(public_id: str, db: DB) -> AvailabilityOut:
+    """Free start times for a service over the booking window. Empty days are left out."""
+    from app.features.orders import booking
+
+    listing = db.scalar(select(Listing).where(Listing.public_id == public_id.upper(), Listing.deleted_at.is_(None)))
+    if listing is None or listing.type != "service" or listing.status != "active":
+        raise HTTPException(404, "That service is not available.")
+    days = [
+        DayOut(date=day.isoformat(), slots=[SlotOut(at=s.isoformat(), label=booking.label(s)) for s in slots])
+        for day, slots in booking.open_days(db, listing)
+    ]
+    return AvailabilityOut(duration_min=listing.duration_min or booking.DEFAULT_LENGTH, places=listing.places or ["seller"], days=days)
+
+
+def _booking_order(db: Session, user: User, public_id: str) -> tuple[Order, str]:
+    order, role = load(db, user, public_id)
+    if role not in ("buyer", "seller") or order.listing_type != "service" or order.booking_at is None:
+        raise HTTPException(404, "Booking not found.")
+    if order.status not in RESCHEDULABLE:
+        raise HTTPException(409, "This booking can no longer be moved.")
+    return order, role
+
+
+def _other_party(db: Session, order: Order, role: str) -> int:
+    if role == "buyer":
+        shop = db.get(Shop, order.shop_id)
+        return shop.user_id if shop else order.buyer_id
+    return order.buyer_id
+
+
+def _log(db: Session, order: Order, user: User, note: str) -> None:
+    db.add(OrderEvent(order_id=order.id, actor_id=user.id, from_status=order.status, to_status=order.status, note=note))
+
+
+@router.post("/orders/{public_id}/reschedule", response_model=OrderOut)
+def propose_reschedule(public_id: str, body: RescheduleIn, user: CurrentUser, db: DB) -> OrderOut:
+    """Either side suggests a new time. Nothing changes until the other side accepts."""
+    from app.features.orders import booking
+
+    order, role = _booking_order(db, user, public_id)
+    if order.proposed_booking_at is not None:
+        raise HTTPException(409, "A new time is already waiting for an answer.")
+    at = body.booking_at
+    if at.tzinfo is None:
+        at = at.replace(tzinfo=UTC)
+    if at <= utcnow():
+        raise HTTPException(422, "Choose a time in the future.")
+    listing = db.get(Listing, order.listing_id)
+    # Buyers pick from the seller's free slots. Sellers may offer any time: it is their own diary.
+    if role == "buyer" and listing is not None and listing.hours and not booking.is_open(db, listing, at, exclude_order_id=order.id):
+        raise HTTPException(409, "That time is not free. Choose another time.")
+    order.proposed_booking_at, order.proposed_by_id = at, user.id
+    _log(db, order, user, f"New time suggested: {booking.when(at)}")
+    notify(
+        db,
+        _other_party(db, order, role),
+        "order.status",
+        f"New time suggested for {order.public_id}",
+        f"{order.listing_title}: {booking.when(at)}. Accept or decline it on the order.",
+        f"/seller/orders/{order.public_id}" if role == "buyer" else f"/orders/{order.public_id}",
+    )
+    db.commit()
+    return order_out(db, order, user, role)
+
+
+@router.post("/orders/{public_id}/reschedule/accept", response_model=OrderOut)
+def accept_reschedule(public_id: str, user: CurrentUser, db: DB) -> OrderOut:
+    from app.features.orders import booking
+
+    order, role = _booking_order(db, user, public_id)
+    if order.proposed_booking_at is None or order.proposed_by_id == user.id:
+        raise HTTPException(409, "There is no new time for you to accept.")
+    listing = db.get(Listing, order.listing_id)
+    buyer_pick = listing is not None and listing.hours and order.proposed_by_id == order.buyer_id
+    if buyer_pick and not booking.is_open(db, listing, order.proposed_booking_at, exclude_order_id=order.id):
+        raise HTTPException(409, "That time has been taken since it was suggested. Suggest another.")
+    order.booking_at, order.proposed_booking_at, order.proposed_by_id = order.proposed_booking_at, None, None
+    order.reminders_sent = 0
+    _log(db, order, user, f"Booking moved to {booking.when(order.booking_at)}")
+    notify(
+        db,
+        _other_party(db, order, role),
+        "order.status",
+        f"{order.public_id} moved",
+        f"{order.listing_title} is now {booking.when(order.booking_at)}.",
+        f"/seller/orders/{order.public_id}" if role == "buyer" else f"/orders/{order.public_id}",
+    )
+    db.commit()
+    return order_out(db, order, user, role)
+
+
+@router.post("/orders/{public_id}/reschedule/decline", response_model=OrderOut)
+def decline_reschedule(public_id: str, user: CurrentUser, db: DB) -> OrderOut:
+    """The other side says no, or the person who suggested it takes it back. The original time stays."""
+    order, role = _booking_order(db, user, public_id)
+    if order.proposed_booking_at is None:
+        raise HTTPException(409, "There is no new time waiting.")
+    withdrawn = order.proposed_by_id == user.id
+    order.proposed_booking_at, order.proposed_by_id = None, None
+    _log(db, order, user, "Suggested time withdrawn" if withdrawn else "Suggested time declined; the original time stays")
+    if not withdrawn:
+        notify(
+            db,
+            _other_party(db, order, role),
+            "order.status",
+            f"New time declined for {order.public_id}",
+            "The original booking time stays. You can message them to agree another.",
+            f"/seller/orders/{order.public_id}" if role == "buyer" else f"/orders/{order.public_id}",
+        )
+    db.commit()
+    return order_out(db, order, user, role)

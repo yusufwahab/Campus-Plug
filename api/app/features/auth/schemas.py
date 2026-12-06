@@ -26,6 +26,38 @@ class SignupIn(BaseModel):
         return normalise_phone(v) if v else None
 
 
+class CodeStartIn(BaseModel):
+    """Quick account: an emailed code instead of a password. Name is only used when the email is new."""
+
+    email: EmailStr
+    full_name: str | None = Field(default=None, max_length=120)
+    phone: str | None = None
+
+    @field_validator("full_name")
+    @classmethod
+    def _name(cls, v: str | None) -> str | None:
+        v = (v or "").strip()
+        if v and len(v) < 2:
+            raise ValueError("Enter your name")
+        return v or None
+
+    @field_validator("phone")
+    @classmethod
+    def _phone(cls, v: str | None) -> str | None:
+        return normalise_phone(v) if v else None
+
+
+class CodeVerifyIn(BaseModel):
+    email: EmailStr
+    code: str = Field(min_length=6, max_length=6, pattern=r"^\d{6}$")
+
+
+class SummaryOut(BaseModel):
+    active_orders: int
+    unread_messages: int
+    unread_notifications: int
+
+
 class LoginIn(BaseModel):
     email: EmailStr
     password: str
@@ -66,6 +98,7 @@ class UserOut(BaseModel):
     onboarded: bool
     mfa_enabled: bool
     notify_optional: bool
+    has_password: bool = True
     permissions: list[str] = []
 
 
@@ -81,7 +114,7 @@ class OnboardingIn(BaseModel):
 
 
 class PasswordChangeIn(BaseModel):
-    current_password: str
+    current_password: str = ""  # empty for quick accounts that never set a password
     new_password: str = Field(min_length=8, max_length=128)
 
 

@@ -1,4 +1,4 @@
-import { Bell, BarChart3, Boxes, ClipboardList, Flag, Gavel, Home, Inbox, LayoutDashboard, Megaphone, MessageCircle, Package, Percent, Receipt, Settings, ShieldCheck, ShoppingBag, Star, Store, Tag, UserCircle, Users, Wallet, ScrollText, MapPin, UsersRound, Banknote, Crown, FileDown, ListChecks } from "lucide-react";
+import { Bell, BarChart3, CalendarDays, Boxes, ClipboardList, Flag, Gavel, Home, Inbox, LayoutDashboard, Megaphone, MessageCircle, Package, Percent, Receipt, Settings, ShieldCheck, ShoppingBag, Star, Store, Tag, UserCircle, Users, Wallet, ScrollText, MapPin, UsersRound, Banknote, Crown, FileDown, ListChecks } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 
 export type NavItem = { href: string; label: string; icon: LucideIcon };
@@ -21,6 +21,7 @@ export const sellerNav: NavItem[] = [
   { href: "/seller", label: "Overview", icon: LayoutDashboard },
   { href: "/seller/listings", label: "Listings", icon: Package },
   { href: "/seller/orders", label: "Orders", icon: ClipboardList },
+  { href: "/seller/bookings", label: "Bookings", icon: CalendarDays },
   { href: "/seller/messages", label: "Messages", icon: MessageCircle },
   { href: "/seller/earnings", label: "Earnings", icon: Wallet },
   { href: "/seller/promotions", label: "Promotions", icon: Percent },

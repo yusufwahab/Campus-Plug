@@ -1,8 +1,14 @@
 "use client";
-import { BadgeCheck, ShieldCheck } from "lucide-react";
+import { useQuery } from "@tanstack/react-query";
+import { BadgeCheck, MessageCircle, Package, ShieldCheck, ShoppingCart } from "lucide-react";
 import Image from "next/image";
+import Link from "next/link";
 import { Button } from "@/components/ui/Button";
+import { api } from "@/lib/api";
 import { useMe } from "@/lib/auth";
+import { useCart } from "@/lib/cart";
+import type { Summary, User } from "@/lib/types";
+import { firstName } from "./AccountChip";
 
 /** A small, decorative picture of the product: a listing, a chat and protected payment around the app icon. Laptops and wider only. */
 function HeroArt() {
@@ -33,10 +39,47 @@ function HeroArt() {
   );
 }
 
-/** One clear message and one clear next step. Guests are asked to join; signed-in users are pointed at selling. */
+/** Signed-in people get a greeting and their live status instead of the marketing banner. */
+function WelcomeStrip({ user }: { user: User }) {
+  const cart = useCart();
+  const summary = useQuery({ queryKey: ["me", "summary"], queryFn: () => api<Summary>("/me/summary"), refetchInterval: 60_000 });
+  const s = summary.data;
+  const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
+  const items = [
+    { href: "/orders", icon: Package, label: s ? (s.active_orders ? `${plural(s.active_orders, "order", "orders")} in progress` : "No orders in progress") : "Your orders" },
+    { href: "/messages", icon: MessageCircle, label: s ? (s.unread_messages ? `${plural(s.unread_messages, "unread message", "unread messages")}` : "No new messages") : "Messages" },
+    { href: "/cart", icon: ShoppingCart, label: cart.count ? `${plural(cart.count, "item", "items")} in your cart` : "Your cart is empty" },
+  ];
+  const isSeller = user.role === "seller";
+  return (
+    <section aria-label="Your account at a glance" className="rounded-card bg-forest px-5 py-5 text-white md:px-8 md:py-6">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h1 className="text-2xl font-extrabold md:text-3xl">Welcome back, {firstName(user.full_name)}</h1>
+          <p className="mt-1 text-sm text-white/80">Here is where things stand.</p>
+        </div>
+        <Button href={isSeller ? "/seller" : "/seller/start"} variant="tertiary" className="border-white text-white hover:bg-white/10">
+          {isSeller ? "Seller dashboard" : "Start selling"}
+        </Button>
+      </div>
+      <ul className="mt-4 grid gap-2 sm:grid-cols-3">
+        {items.map(({ href, icon: Icon, label }) => (
+          <li key={href}>
+            <Link href={href} className="flex min-h-12 items-center gap-3 rounded-input bg-white/10 px-4 text-sm font-semibold hover:bg-white/15">
+              <Icon className="size-4 shrink-0 text-lime" aria-hidden="true" />
+              {label}
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+/** One clear message and one clear next step for guests; a personal strip for signed-in people. */
 export function HomeHero() {
   const me = useMe();
-  const signedIn = !!me.data;
+  if (me.data) return <WelcomeStrip user={me.data} />;
   return (
     <section className="grid items-center gap-8 overflow-hidden rounded-card bg-forest px-6 py-8 text-white md:px-12 md:py-14 lg:grid-cols-[1.15fr_0.85fr]">
       <div>
@@ -44,15 +87,9 @@ export function HomeHero() {
         <p className="mt-3 max-w-xl text-white/80">Food, fashion, gadgets and services from students near you. Chat, pay with protection, and review.</p>
         <div className="mt-6 flex flex-wrap items-center gap-3">
           <Button href="/search">Browse listings</Button>
-          {signedIn ? (
-            <Button href="/seller/start" variant="tertiary" className="border-white text-white hover:bg-white/10">
-              Start selling
-            </Button>
-          ) : (
-            <Button href="/signup" variant="tertiary" className="border-white text-white hover:bg-white/10">
-              Create an account
-            </Button>
-          )}
+          <Button href="/signup" variant="tertiary" className="border-white text-white hover:bg-white/10">
+            Create an account
+          </Button>
         </div>
       </div>
       <HeroArt />

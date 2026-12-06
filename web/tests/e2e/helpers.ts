@@ -46,7 +46,7 @@ export async function loginAdmin(page: Page, email = "admin1@example.com") {
 /** Create an account through the real signup UI with a unique email. */
 export async function signup(page: Page, label: string) {
   const email = `${label}.${Date.now()}.${Math.floor(Math.random() * 1e6)}@example.com`;
-  await page.goto("/signup");
+  await page.goto("/signup?as=seller&next=%2F");
   await page.getByLabel("Full name").fill("Test " + label);
   await page.getByLabel("Email").fill(email);
   await page.getByLabel("Phone number").fill("08031234567");

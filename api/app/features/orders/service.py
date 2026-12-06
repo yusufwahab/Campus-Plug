@@ -68,6 +68,8 @@ def create_order(
     quantity: int = 1,
     fulfilment: str = "pickup",
     booking_at: datetime | None = None,
+    booking_place: str | None = None,
+    booking_place_note: str = "",
     agreed_unit_price_kobo: int | None = None,
     agreed_delivery_fee_kobo: int | None = None,
     conversation_id: int | None = None,
@@ -97,6 +99,20 @@ def create_order(
         raise HTTPException(422, "That collection option is not offered for this listing.")
     if listing.type == "service" and (booking_at is None or booking_at <= utcnow()):
         raise HTTPException(422, "Choose a booking time in the future.")
+    if listing.type == "service":
+        from app.features.orders.booking import is_open
+
+        # Services with weekly hours only take free slots inside those hours. Older listings without hours keep free choice.
+        if listing.hours and booking_at is not None and not is_open(db, listing, booking_at):
+            raise HTTPException(409, "That time is no longer free. Choose another time.")
+        offered = listing.places or ["seller"]
+        booking_place = booking_place or offered[0]
+        if booking_place not in offered:
+            raise HTTPException(422, "The seller does not offer the service at that place.")
+        if booking_place == "campus" and not booking_place_note.strip():
+            raise HTTPException(422, "Say where on campus, for example the faculty or hall.")
+    else:
+        booking_place, booking_place_note = None, ""
     if conversation_id is None:
         # Link the order to the buyer's existing chat with this seller about this listing, if there is one.
         conversation_id = db.scalar(
@@ -147,6 +163,8 @@ def create_order(
         instant_split=bool(get_setting(db, "instant_split")),
         fulfilment=fulfilment,
         booking_at=booking_at,
+        booking_place=booking_place,
+        booking_place_note=booking_place_note.strip()[:120],
         deposit_only=deposit_only,
         note=note[:300],
         promo_code_id=promo_code_id,

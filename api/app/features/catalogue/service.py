@@ -134,6 +134,9 @@ def listing_detail(db: Session, listing: Listing) -> ListingDetail:
         duration_min=listing.duration_min,
         deposit_kobo=listing.deposit_kobo,
         packages=listing.packages or [],
+        hours=listing.hours or [],
+        capacity=listing.capacity or 1,
+        places=listing.places or ["seller"],
         images=[ImageOut(id=i.id, url=public_url(i.path)) for i in imgs],
         seller=seller_out(db, shop),  # type: ignore[arg-type]
         expires_at=listing.expires_at.isoformat() if listing.expires_at else None,

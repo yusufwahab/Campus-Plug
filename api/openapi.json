@@ -173,6 +173,100 @@
         }
       }
     },
+    "/api/v1/auth/code/start": {
+      "post": {
+        "tags": [
+          "auth"
+        ],
+        "summary": "Code Start",
+        "description": "Quick account for buyers: email a 6-digit code, no password. Creates the account when the email is new.",
+        "operationId": "code_start_api_v1_auth_code_start_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CodeStartIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "type": "object",
+                  "title": "Response Code Start Api V1 Auth Code Start Post"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/auth/code/verify": {
+      "post": {
+        "tags": [
+          "auth"
+        ],
+        "summary": "Code Verify",
+        "operationId": "code_verify_api_v1_auth_code_verify_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CodeVerifyIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TokenOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/auth/email/send": {
       "post": {
         "tags": [
@@ -428,6 +522,56 @@
         "responses": {
           "204": {
             "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/me/summary": {
+      "get": {
+        "tags": [
+          "auth"
+        ],
+        "summary": "My Summary",
+        "description": "Small counts for the signed-in home strip.",
+        "operationId": "my_summary_api_v1_me_summary_get",
+        "parameters": [
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SummaryOut"
+                }
+              }
+            }
           },
           "422": {
             "description": "Validation Error",
@@ -8789,6 +8933,235 @@
         }
       }
     },
+    "/api/v1/listings/{public_id}/availability": {
+      "get": {
+        "tags": [
+          "orders"
+        ],
+        "summary": "Availability",
+        "description": "Free start times for a service over the booking window. Empty days are left out.",
+        "operationId": "availability_api_v1_listings__public_id__availability_get",
+        "parameters": [
+          {
+            "name": "public_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Public Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AvailabilityOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/orders/{public_id}/reschedule": {
+      "post": {
+        "tags": [
+          "orders"
+        ],
+        "summary": "Propose Reschedule",
+        "description": "Either side suggests a new time. Nothing changes until the other side accepts.",
+        "operationId": "propose_reschedule_api_v1_orders__public_id__reschedule_post",
+        "parameters": [
+          {
+            "name": "public_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Public Id"
+            }
+          },
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RescheduleIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrderOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/orders/{public_id}/reschedule/accept": {
+      "post": {
+        "tags": [
+          "orders"
+        ],
+        "summary": "Accept Reschedule",
+        "operationId": "accept_reschedule_api_v1_orders__public_id__reschedule_accept_post",
+        "parameters": [
+          {
+            "name": "public_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Public Id"
+            }
+          },
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrderOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/orders/{public_id}/reschedule/decline": {
+      "post": {
+        "tags": [
+          "orders"
+        ],
+        "summary": "Decline Reschedule",
+        "description": "The other side says no, or the person who suggested it takes it back. The original time stays.",
+        "operationId": "decline_reschedule_api_v1_orders__public_id__reschedule_decline_post",
+        "parameters": [
+          {
+            "name": "public_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Public Id"
+            }
+          },
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrderOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/promos/validate": {
       "post": {
         "tags": [
@@ -10971,6 +11344,35 @@
         ],
         "title": "ApplyIn"
       },
+      "AvailabilityOut": {
+        "properties": {
+          "duration_min": {
+            "type": "integer",
+            "title": "Duration Min"
+          },
+          "places": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Places"
+          },
+          "days": {
+            "items": {
+              "$ref": "#/components/schemas/DayOut"
+            },
+            "type": "array",
+            "title": "Days"
+          }
+        },
+        "type": "object",
+        "required": [
+          "duration_min",
+          "places",
+          "days"
+        ],
+        "title": "AvailabilityOut"
+      },
       "BadgeRemoveIn": {
         "properties": {
           "reason": {
@@ -11497,6 +11899,66 @@
         ],
         "title": "ChecklistItem"
       },
+      "CodeStartIn": {
+        "properties": {
+          "email": {
+            "type": "string",
+            "format": "email",
+            "title": "Email"
+          },
+          "full_name": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 120
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Full Name"
+          },
+          "phone": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Phone"
+          }
+        },
+        "type": "object",
+        "required": [
+          "email"
+        ],
+        "title": "CodeStartIn",
+        "description": "Quick account: an emailed code instead of a password. Name is only used when the email is new."
+      },
+      "CodeVerifyIn": {
+        "properties": {
+          "email": {
+            "type": "string",
+            "format": "email",
+            "title": "Email"
+          },
+          "code": {
+            "type": "string",
+            "maxLength": 6,
+            "minLength": 6,
+            "pattern": "^\\d{6}$",
+            "title": "Code"
+          }
+        },
+        "type": "object",
+        "required": [
+          "email",
+          "code"
+        ],
+        "title": "CodeVerifyIn"
+      },
       "CommissionIn": {
         "properties": {
           "commission_override_bps": {
@@ -11713,6 +12175,27 @@
           "i_am_seller"
         ],
         "title": "ConversationOut"
+      },
+      "DayOut": {
+        "properties": {
+          "date": {
+            "type": "string",
+            "title": "Date"
+          },
+          "slots": {
+            "items": {
+              "$ref": "#/components/schemas/SlotOut"
+            },
+            "type": "array",
+            "title": "Slots"
+          }
+        },
+        "type": "object",
+        "required": [
+          "date",
+          "slots"
+        ],
+        "title": "DayOut"
       },
       "DisputeDetail": {
         "properties": {
@@ -12009,6 +12492,34 @@
           "popular"
         ],
         "title": "HomeFeed"
+      },
+      "HoursIn": {
+        "properties": {
+          "day": {
+            "type": "integer",
+            "maximum": 6.0,
+            "minimum": 0.0,
+            "title": "Day"
+          },
+          "start": {
+            "type": "string",
+            "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$",
+            "title": "Start"
+          },
+          "end": {
+            "type": "string",
+            "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$",
+            "title": "End"
+          }
+        },
+        "type": "object",
+        "required": [
+          "day",
+          "start",
+          "end"
+        ],
+        "title": "HoursIn",
+        "description": "One block of opening time in the week. day: 0 Monday ... 6 Sunday, times in Lagos time."
       },
       "ImageOut": {
         "properties": {
@@ -12417,6 +12928,25 @@
             "type": "array",
             "title": "Packages"
           },
+          "hours": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "type": "array",
+            "title": "Hours"
+          },
+          "capacity": {
+            "type": "integer",
+            "title": "Capacity"
+          },
+          "places": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Places"
+          },
           "images": {
             "items": {
               "$ref": "#/components/schemas/ImageOut"
@@ -12482,6 +13012,9 @@
           "duration_min",
           "deposit_kobo",
           "packages",
+          "hours",
+          "capacity",
+          "places",
           "images",
           "seller",
           "expires_at",
@@ -12651,6 +13184,35 @@
             "type": "array",
             "maxItems": 6,
             "title": "Packages"
+          },
+          "hours": {
+            "items": {
+              "$ref": "#/components/schemas/HoursIn"
+            },
+            "type": "array",
+            "maxItems": 21,
+            "title": "Hours"
+          },
+          "capacity": {
+            "type": "integer",
+            "maximum": 20.0,
+            "minimum": 1.0,
+            "title": "Capacity",
+            "default": 1
+          },
+          "places": {
+            "items": {
+              "type": "string",
+              "enum": [
+                "seller",
+                "buyer",
+                "campus"
+              ]
+            },
+            "type": "array",
+            "maxItems": 3,
+            "minItems": 1,
+            "title": "Places"
           }
         },
         "type": "object",
@@ -12858,6 +13420,68 @@
               }
             ],
             "title": "Deposit Kobo"
+          },
+          "duration_min": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 1440.0,
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Duration Min"
+          },
+          "hours": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/HoursIn"
+                },
+                "type": "array",
+                "maxItems": 21
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Hours"
+          },
+          "capacity": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 20.0,
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Capacity"
+          },
+          "places": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "seller",
+                    "buyer",
+                    "campus"
+                  ]
+                },
+                "type": "array",
+                "maxItems": 3,
+                "minItems": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Places"
           }
         },
         "type": "object",
@@ -13373,6 +13997,28 @@
             ],
             "title": "Booking At"
           },
+          "booking_place": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "seller",
+                  "buyer",
+                  "campus"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Booking Place"
+          },
+          "booking_place_note": {
+            "type": "string",
+            "maxLength": 120,
+            "title": "Booking Place Note",
+            "default": ""
+          },
           "note": {
             "type": "string",
             "maxLength": 300,
@@ -13468,6 +14114,38 @@
               }
             ],
             "title": "Booking At"
+          },
+          "booking_place": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Booking Place"
+          },
+          "booking_place_note": {
+            "type": "string",
+            "title": "Booking Place Note",
+            "default": ""
+          },
+          "proposed_booking_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Proposed Booking At"
+          },
+          "proposed_by_me": {
+            "type": "boolean",
+            "title": "Proposed By Me",
+            "default": false
           },
           "deposit_only": {
             "type": "boolean",
@@ -13799,7 +14477,8 @@
         "properties": {
           "current_password": {
             "type": "string",
-            "title": "Current Password"
+            "title": "Current Password",
+            "default": ""
           },
           "new_password": {
             "type": "string",
@@ -13810,7 +14489,6 @@
         },
         "type": "object",
         "required": [
-          "current_password",
           "new_password"
         ],
         "title": "PasswordChangeIn"
@@ -14882,6 +15560,20 @@
         ],
         "title": "RequestOut"
       },
+      "RescheduleIn": {
+        "properties": {
+          "booking_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Booking At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "booking_at"
+        ],
+        "title": "RescheduleIn"
+      },
       "ResetIn": {
         "properties": {
           "token": {
@@ -15872,6 +16564,24 @@
         ],
         "title": "SignupIn"
       },
+      "SlotOut": {
+        "properties": {
+          "at": {
+            "type": "string",
+            "title": "At"
+          },
+          "label": {
+            "type": "string",
+            "title": "Label"
+          }
+        },
+        "type": "object",
+        "required": [
+          "at",
+          "label"
+        ],
+        "title": "SlotOut"
+      },
       "SponsoredAction": {
         "properties": {
           "action": {
@@ -16065,6 +16775,29 @@
         ],
         "title": "SubmissionOut"
       },
+      "SummaryOut": {
+        "properties": {
+          "active_orders": {
+            "type": "integer",
+            "title": "Active Orders"
+          },
+          "unread_messages": {
+            "type": "integer",
+            "title": "Unread Messages"
+          },
+          "unread_notifications": {
+            "type": "integer",
+            "title": "Unread Notifications"
+          }
+        },
+        "type": "object",
+        "required": [
+          "active_orders",
+          "unread_messages",
+          "unread_notifications"
+        ],
+        "title": "SummaryOut"
+      },
       "TeamMember": {
         "properties": {
           "id": {
@@ -16235,6 +16968,11 @@
           "notify_optional": {
             "type": "boolean",
             "title": "Notify Optional"
+          },
+          "has_password": {
+            "type": "boolean",
+            "title": "Has Password",
+            "default": true
           },
           "permissions": {
             "items": {

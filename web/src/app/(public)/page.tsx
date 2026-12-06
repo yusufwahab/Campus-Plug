@@ -4,6 +4,7 @@ import { ListingRail } from "@/components/listing/ListingCard";
 import { NearYou } from "@/components/listing/NearYou";
 import { Section } from "@/components/listing/Section";
 import { HomeHero } from "@/components/layout/HomeHero";
+import { Intro } from "@/components/layout/Intro";
 import { EmptyState } from "@/components/ui/States";
 import { serverApiOrNull } from "@/lib/server-api";
 import type { components } from "@/lib/api-schema";
@@ -29,6 +30,7 @@ export default async function HomePage() {
 
   return (
     <div className="space-y-10">
+      <Intro />
       <HomeHero />
 
       <nav aria-label="Categories" className="-mx-4 md:mx-0">

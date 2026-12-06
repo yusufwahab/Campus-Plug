@@ -7,6 +7,7 @@ import { Suspense, useState } from "react";
 import { useForm } from "react-hook-form";
 import type { z } from "zod";
 import { AuthCard, FormError } from "@/components/auth/AuthCard";
+import { QuickAccount } from "@/components/auth/QuickAccount";
 import { Button } from "@/components/ui/Button";
 import { PasswordInput } from "@/components/ui/PasswordInput";
 import { Input } from "@/components/ui/Field";
@@ -26,13 +27,14 @@ function LoginForm() {
   const next = safeNext(requestedNext);
   const [error, setError] = useState<string | null>(null);
   const [mfa, setMfa] = useState<{ token: string; enrolled: boolean; secret?: string } | null>(null);
+  const [withCode, setWithCode] = useState(false);
 
   const creds = useForm<Login>({ resolver: zodResolver(loginSchema) });
   const code = useForm<Code>({ resolver: zodResolver(codeSchema) });
 
   async function finish(token: string) {
     tokenStore.set(token);
-    client.removeQueries({ queryKey: ["me"] });
+    await client.resetQueries({ queryKey: ["me"] }); // reset, not remove: the header keeps watching the same entry
     const user = await client.fetchQuery({ queryKey: ["me"], queryFn: () => api<User>("/me") });
     router.push(requestedNext ? next : homeFor(user));
   }
@@ -109,6 +111,19 @@ function LoginForm() {
     );
   }
 
+  if (withCode) {
+    return (
+      <AuthCard title="Sign in with a code" subtitle="We email you a 6-digit code. No password needed.">
+        <QuickAccount mode="signin" submitLabel="Email me a code" onDone={(user) => router.push(requestedNext ? next : homeFor(user))} />
+        <p className="mt-4 text-sm">
+          <button type="button" className="min-h-11 font-semibold underline" onClick={() => setWithCode(false)}>
+            Use my password instead
+          </button>
+        </p>
+      </AuthCard>
+    );
+  }
+
   return (
     <AuthCard title="Welcome back" subtitle="Sign in to chat, order and sell.">
       <form onSubmit={creds.handleSubmit(onCreds)} className="space-y-4" noValidate>
@@ -119,8 +134,11 @@ function LoginForm() {
           Sign in
         </Button>
       </form>
-      <p className="mt-4 text-sm">
-        <Link href="/forgot-password" className="font-semibold underline">
+      <p className="mt-4 flex flex-wrap gap-x-5 text-sm">
+        <button type="button" className="min-h-11 font-semibold underline" onClick={() => setWithCode(true)}>
+          Email me a code instead
+        </button>
+        <Link href="/forgot-password" className="inline-flex min-h-11 items-center font-semibold underline">
           Forgot your password?
         </Link>
       </p>

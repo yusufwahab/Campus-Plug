@@ -9,7 +9,12 @@ export default defineConfig({
   expect: { timeout: 15_000 },
   // Journeys share one seeded database, so run them one at a time for stable results.
   workers: 1,
-  use: { baseURL: "http://localhost:3100" },
+  use: {
+    baseURL: "http://localhost:3100",
+    // Every journey starts as a returning visitor, so the first-visit intro does not sit on top of the home page.
+    // tests/e2e/intro.spec.ts clears this to test the intro itself.
+    storageState: { cookies: [], origins: [{ origin: "http://localhost:3100", localStorage: [{ name: "cp_intro_seen", value: "1" }] }] },
+  },
   webServer: [
     { command: "node scripts/start-e2e-api.mjs", url: "http://localhost:8100/healthz", reuseExistingServer: false, timeout: 120_000 },
     {

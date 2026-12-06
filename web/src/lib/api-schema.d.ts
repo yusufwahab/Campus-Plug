@@ -72,6 +72,43 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/auth/code/start": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Code Start
+         * @description Quick account for buyers: email a 6-digit code, no password. Creates the account when the email is new.
+         */
+        post: operations["code_start_api_v1_auth_code_start_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/code/verify": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Code Verify */
+        post: operations["code_verify_api_v1_auth_code_verify_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/auth/email/send": {
         parameters: {
             query?: never;
@@ -123,6 +160,26 @@ export interface paths {
         head?: never;
         /** Update Me */
         patch: operations["update_me_api_v1_me_patch"];
+        trace?: never;
+    };
+    "/api/v1/me/summary": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * My Summary
+         * @description Small counts for the signed-in home strip.
+         */
+        get: operations["my_summary_api_v1_me_summary_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
     "/api/v1/me/onboarding": {
@@ -2217,6 +2274,83 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/listings/{public_id}/availability": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Availability
+         * @description Free start times for a service over the booking window. Empty days are left out.
+         */
+        get: operations["availability_api_v1_listings__public_id__availability_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orders/{public_id}/reschedule": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Propose Reschedule
+         * @description Either side suggests a new time. Nothing changes until the other side accepts.
+         */
+        post: operations["propose_reschedule_api_v1_orders__public_id__reschedule_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orders/{public_id}/reschedule/accept": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Accept Reschedule */
+        post: operations["accept_reschedule_api_v1_orders__public_id__reschedule_accept_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orders/{public_id}/reschedule/decline": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Decline Reschedule
+         * @description The other side says no, or the person who suggested it takes it back. The original time stays.
+         */
+        post: operations["decline_reschedule_api_v1_orders__public_id__reschedule_decline_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/promos/validate": {
         parameters: {
             query?: never;
@@ -2823,6 +2957,15 @@ export interface components {
             /** Code */
             code: string;
         };
+        /** AvailabilityOut */
+        AvailabilityOut: {
+            /** Duration Min */
+            duration_min: number;
+            /** Places */
+            places: string[];
+            /** Days */
+            days: components["schemas"]["DayOut"][];
+        };
         /** BadgeRemoveIn */
         BadgeRemoveIn: {
             /** Reason */
@@ -3037,6 +3180,31 @@ export interface components {
             /** Href */
             href: string;
         };
+        /**
+         * CodeStartIn
+         * @description Quick account: an emailed code instead of a password. Name is only used when the email is new.
+         */
+        CodeStartIn: {
+            /**
+             * Email
+             * Format: email
+             */
+            email: string;
+            /** Full Name */
+            full_name?: string | null;
+            /** Phone */
+            phone?: string | null;
+        };
+        /** CodeVerifyIn */
+        CodeVerifyIn: {
+            /**
+             * Email
+             * Format: email
+             */
+            email: string;
+            /** Code */
+            code: string;
+        };
         /** CommissionIn */
         CommissionIn: {
             /** Commission Override Bps */
@@ -3111,6 +3279,13 @@ export interface components {
             blocked: boolean;
             /** I Am Seller */
             i_am_seller: boolean;
+        };
+        /** DayOut */
+        DayOut: {
+            /** Date */
+            date: string;
+            /** Slots */
+            slots: components["schemas"]["SlotOut"][];
         };
         /** DisputeDetail */
         DisputeDetail: {
@@ -3220,6 +3395,18 @@ export interface components {
             new: components["schemas"]["ListingCard"][];
             /** Popular */
             popular: components["schemas"]["ListingCard"][];
+        };
+        /**
+         * HoursIn
+         * @description One block of opening time in the week. day: 0 Monday ... 6 Sunday, times in Lagos time.
+         */
+        HoursIn: {
+            /** Day */
+            day: number;
+            /** Start */
+            start: string;
+            /** End */
+            end: string;
         };
         /** ImageOut */
         ImageOut: {
@@ -3363,6 +3550,14 @@ export interface components {
             packages: {
                 [key: string]: unknown;
             }[];
+            /** Hours */
+            hours: {
+                [key: string]: unknown;
+            }[];
+            /** Capacity */
+            capacity: number;
+            /** Places */
+            places: string[];
             /** Images */
             images: components["schemas"]["ImageOut"][];
             seller: components["schemas"]["SellerOut"];
@@ -3438,6 +3633,15 @@ export interface components {
             deposit_kobo?: number | null;
             /** Packages */
             packages?: components["schemas"]["PackageIn"][];
+            /** Hours */
+            hours?: components["schemas"]["HoursIn"][];
+            /**
+             * Capacity
+             * @default 1
+             */
+            capacity: number;
+            /** Places */
+            places?: ("seller" | "buyer" | "campus")[];
         };
         /** ListingPage */
         ListingPage: {
@@ -3478,6 +3682,14 @@ export interface components {
             availability?: string | null;
             /** Deposit Kobo */
             deposit_kobo?: number | null;
+            /** Duration Min */
+            duration_min?: number | null;
+            /** Hours */
+            hours?: components["schemas"]["HoursIn"][] | null;
+            /** Capacity */
+            capacity?: number | null;
+            /** Places */
+            places?: ("seller" | "buyer" | "campus")[] | null;
         };
         /** LocationAdmin */
         LocationAdmin: {
@@ -3678,6 +3890,13 @@ export interface components {
             fulfilment: "pickup" | "delivery";
             /** Booking At */
             booking_at?: string | null;
+            /** Booking Place */
+            booking_place?: ("seller" | "buyer" | "campus") | null;
+            /**
+             * Booking Place Note
+             * @default
+             */
+            booking_place_note: string;
             /**
              * Note
              * @default
@@ -3721,6 +3940,20 @@ export interface components {
             fulfilment: string;
             /** Booking At */
             booking_at: string | null;
+            /** Booking Place */
+            booking_place?: string | null;
+            /**
+             * Booking Place Note
+             * @default
+             */
+            booking_place_note: string;
+            /** Proposed Booking At */
+            proposed_booking_at?: string | null;
+            /**
+             * Proposed By Me
+             * @default false
+             */
+            proposed_by_me: boolean;
             /** Deposit Only */
             deposit_only: boolean;
             /** Protected */
@@ -3815,7 +4048,10 @@ export interface components {
         };
         /** PasswordChangeIn */
         PasswordChangeIn: {
-            /** Current Password */
+            /**
+             * Current Password
+             * @default
+             */
             current_password: string;
             /** New Password */
             new_password: string;
@@ -4191,6 +4427,14 @@ export interface components {
             /** Created At */
             created_at: string;
         };
+        /** RescheduleIn */
+        RescheduleIn: {
+            /**
+             * Booking At
+             * Format: date-time
+             */
+            booking_at: string;
+        };
         /** ResetIn */
         ResetIn: {
             /** Token */
@@ -4524,6 +4768,13 @@ export interface components {
             /** Phone */
             phone?: string | null;
         };
+        /** SlotOut */
+        SlotOut: {
+            /** At */
+            at: string;
+            /** Label */
+            label: string;
+        };
         /** SponsoredAction */
         SponsoredAction: {
             /**
@@ -4593,6 +4844,15 @@ export interface components {
             /** Kind */
             kind: string;
         };
+        /** SummaryOut */
+        SummaryOut: {
+            /** Active Orders */
+            active_orders: number;
+            /** Unread Messages */
+            unread_messages: number;
+            /** Unread Notifications */
+            unread_notifications: number;
+        };
         /** TeamMember */
         TeamMember: {
             /** Id */
@@ -4658,6 +4918,11 @@ export interface components {
             mfa_enabled: boolean;
             /** Notify Optional */
             notify_optional: boolean;
+            /**
+             * Has Password
+             * @default true
+             */
+            has_password: boolean;
             /**
              * Permissions
              * @default []
@@ -4987,6 +5252,74 @@ export interface operations {
             };
         };
     };
+    code_start_api_v1_auth_code_start_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CodeStartIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: string | null;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    code_verify_api_v1_auth_code_verify_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CodeVerifyIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TokenOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     email_send_api_v1_auth_email_send_post: {
         parameters: {
             query?: never;
@@ -5139,6 +5472,37 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["UserOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    my_summary_api_v1_me_summary_get: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SummaryOut"];
                 };
             };
             /** @description Validation Error */
@@ -9648,6 +10012,140 @@ export interface operations {
                 };
                 content: {
                     "application/json": string[];
+                };
+            };
+        };
+    };
+    availability_api_v1_listings__public_id__availability_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                public_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AvailabilityOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    propose_reschedule_api_v1_orders__public_id__reschedule_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+            };
+            path: {
+                public_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RescheduleIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OrderOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    accept_reschedule_api_v1_orders__public_id__reschedule_accept_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+            };
+            path: {
+                public_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OrderOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    decline_reschedule_api_v1_orders__public_id__reschedule_decline_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+            };
+            path: {
+                public_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OrderOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };

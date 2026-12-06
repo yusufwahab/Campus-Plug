@@ -55,6 +55,11 @@ class Order(Base):
     funds_released: Mapped[bool] = mapped_column(Boolean, default=False)
     fulfilment: Mapped[str] = mapped_column(String(10), default="pickup")
     booking_at: Mapped[datetime | None] = mapped_column(UTCDateTime())
+    booking_place: Mapped[str | None] = mapped_column(String(10))  # seller | buyer | campus
+    booking_place_note: Mapped[str] = mapped_column(String(120), default="")
+    proposed_booking_at: Mapped[datetime | None] = mapped_column(UTCDateTime())
+    proposed_by_id: Mapped[int | None] = mapped_column(Integer)
+    reminders_sent: Mapped[int] = mapped_column(Integer, default=0)  # 0 none, 1 day before, 2 hour before
     deposit_only: Mapped[bool] = mapped_column(Boolean, default=False)
     note: Mapped[str] = mapped_column(String(300), default="")
     promo_code_id: Mapped[int | None] = mapped_column(Integer)

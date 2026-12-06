@@ -15,6 +15,7 @@ import { ErrorState } from "@/components/ui/States";
 import { useToast } from "@/components/ui/Toast";
 import { ApiError, api, assetUrl } from "@/lib/api";
 import { naira } from "@/lib/format";
+import { BookingCard } from "./BookingCard";
 import { BuyerBreakdown, ProtectionBadge, Row, StatusBadge, Timeline } from "./parts";
 import type { Order } from "./parts";
 
@@ -93,8 +94,8 @@ export function OrderDetail({ id, base }: { id: string; base: "buyer" | "seller"
         <span className="font-semibold">{o.public_id}</span>
         <StatusBadge status={o.status} />
         <ProtectionBadge order={o} />
-        {o.booking_at && <Badge tone="info">Booking {new Date(o.booking_at).toLocaleString("en-NG")}</Badge>}
       </div>
+      {o.listing_type === "service" && <BookingCard order={o} />}
       {!o.protected && <p className="rounded-input bg-pending-bg p-3 text-sm text-pending-fg">This is a cash or direct transfer deal. It is Not protected: Campus Plug cannot refund or settle disputes for it.</p>}
 
       <FormError message={error} />
@@ -134,7 +135,7 @@ export function OrderDetail({ id, base }: { id: string; base: "buyer" | "seller"
             </dl>
           )}
           <p className="mt-3 text-xs text-muted">{isBuyer ? "Seller" : "Buyer"}: {o.other_party}{o.other_phone ? ` · ${o.other_phone}` : ""}</p>
-          <p className="text-xs text-muted">{o.fulfilment === "delivery" ? "Delivery to the buyer's hall" : "Pickup"}{o.note ? ` · Note: ${o.note}` : ""}</p>
+          <p className="text-xs text-muted">{o.listing_type === "service" ? "Service" : o.fulfilment === "delivery" ? "Delivery to the buyer's hall" : "Pickup"}{o.note ? ` · Note: ${o.note}` : ""}</p>
           <Button variant="tertiary" className="mt-3" onClick={() => window.print()}>
             <Printer className="size-4" aria-hidden="true" /> Print receipt
           </Button>

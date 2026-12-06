@@ -27,6 +27,8 @@ const defs: Def[] = [
   { group: "Trust", key: "student_email_domains", label: "Student email domains", help: "Sellers who confirm an email on one of these domains get a Student email badge. Separate with commas.", kind: "list" },
   { group: "Safety", key: "report_auto_hide_threshold", label: "Reports that pause a listing", help: "A listing is paused for review once this many different people report it.", kind: "int", unit: "people" },
   { group: "Safety", key: "report_review_threshold", label: "Reports that flag a case for review", help: "Cases with this many different reporters are marked for review. A person always decides on warnings, suspensions and bans.", kind: "int", unit: "people" },
+  { group: "Bookings", key: "booking_notice_minutes", label: "Shortest notice for a booking", help: "Buyers cannot book a service sooner than this from now.", kind: "int", unit: "minutes" },
+  { group: "Bookings", key: "booking_days_ahead", label: "How far ahead buyers can book", help: "Free times are shown for this many days.", kind: "int", unit: "days" },
   { group: "Listings", key: "unverified_listing_limit", label: "Unverified seller listing limit", help: "Live listings an unverified seller may have.", kind: "int", unit: "listings" },
   { group: "Listings", key: "max_images_per_listing", label: "Maximum photos per listing", help: "", kind: "int", unit: "photos" },
   { group: "Listings", key: "free_listing_days", label: "Free listing period", help: "Listings expire after this long unless renewed.", kind: "int", unit: "days" },

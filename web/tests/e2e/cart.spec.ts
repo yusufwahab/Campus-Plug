@@ -34,3 +34,19 @@ test("cart: a guest can fill a cart but is asked to sign in at checkout", async 
   await page.getByRole("button", { name: "Place orders and pay" }).click();
   await expect(page.getByRole("dialog", { name: "Sign in to continue" })).toBeVisible();
 });
+
+test("cart: a guest makes a quick account at checkout and goes straight on to pay", async ({ page }) => {
+  await page.goto("/search?q=Meat%20pie");
+  await page.getByRole("link", { name: /Meat pie box/ }).first().click();
+  await page.getByRole("button", { name: "Add to cart" }).filter({ visible: true }).first().click();
+  await page.goto("/cart");
+  await page.getByRole("button", { name: "Place orders and pay" }).click();
+  const dialog = page.getByRole("dialog", { name: "Sign in to continue" });
+  await expect(dialog).toContainText("held safely until you confirm");
+  await dialog.getByLabel("Your name").fill("Cart Guest");
+  await dialog.getByLabel("Email").fill(`cartguest.${Date.now()}@example.com`);
+  await dialog.getByRole("button", { name: "Continue with email" }).click();
+  await dialog.getByLabel("6-digit code").fill(await dialog.getByTestId("dev-code").innerText());
+  await dialog.getByRole("button", { name: "Continue" }).click();
+  await expect(page).toHaveURL(/\/checkout\/queue/);
+});
