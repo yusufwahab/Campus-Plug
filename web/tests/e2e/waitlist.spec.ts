@@ -24,7 +24,7 @@ test("waitlist: sign up, repeat sign-up, bad input, honeypot, and the admin list
   await page.getByLabel("Name").fill("Ada Obi");
   await page.getByLabel("Email").fill("not-an-email");
   await page.getByRole("button", { name: "Get in early" }).click();
-  await expect(page.getByRole("alert")).toContainText("email address does not look right");
+  await expect(page.locator('p[role="alert"]')).toContainText("email address does not look right");
 
   await page.getByLabel("Email").fill(`  ${email}  `);
   await page.getByLabel(/Phone number/).fill("08031234567");

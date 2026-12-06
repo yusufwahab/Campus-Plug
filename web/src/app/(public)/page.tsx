@@ -18,7 +18,7 @@ type Feed = { open_now: Card[]; new: Card[]; popular: Card[] };
 
 export default async function HomePage() {
   const [categoryList, feedData] = await Promise.all([
-    serverApiOrNull<Category[]>("/categories", 300),
+    serverApiOrNull<Category[]>("/categories"),
     serverApiOrNull<Feed>("/home?campus=unilag", 30),
   ]);
   // If the API is down or still waking up, keep the page up and say so, instead of a full error page.

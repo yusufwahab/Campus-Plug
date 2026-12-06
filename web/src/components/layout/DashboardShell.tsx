@@ -59,7 +59,7 @@ export function DashboardShell({ kind, children }: Props) {
         <div className="space-y-4">
           {adminGroups.map((g) => (
             <div key={g.label ?? "top"}>
-              {g.label && <p className={clsx("mb-1 px-4 text-[11px] font-bold uppercase tracking-wider", variant === "full" ? "text-white/50" : "text-muted")}>{g.label}</p>}
+              {g.label && <p className={clsx("mb-1 px-4 text-[11px] font-bold uppercase tracking-wider", variant === "full" ? "text-white/75" : "text-muted")}>{g.label}</p>}
               <ul className="space-y-1">{g.items.map((i) => link(variant, i))}</ul>
             </div>
           ))}

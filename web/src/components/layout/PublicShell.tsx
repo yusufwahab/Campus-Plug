@@ -51,7 +51,7 @@ export function PublicShell({ children }: { children: ReactNode }) {
     <div className="flex min-h-dvh flex-col">
       <header className="sticky top-0 z-30 border-b border-line bg-ground/95 backdrop-blur">
         <div className="mx-auto flex max-w-7xl items-center gap-3 px-4 py-2 md:px-6">
-          <Logo />
+          <Logo compact />
           <SearchBox className="hidden flex-1 md:block" />
           <div className="hidden md:block">
             <LocationSelector />
