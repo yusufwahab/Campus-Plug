@@ -9,7 +9,8 @@ services:
     region: frankfurt
     buildCommand: pip install -r requirements.txt
     preDeployCommand: alembic upgrade head
-    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT --proxy-headers
+    # Migrations also run at start, so a service without the pre-deploy step (free plan, or created by hand) never runs new code on an old schema.
+    startCommand: alembic upgrade head && uvicorn app.main:app --host 0.0.0.0 --port $PORT --proxy-headers
     healthCheckPath: /healthz
     envVars: &env
       - { key: PYTHON_VERSION, value: 3.12.9 }

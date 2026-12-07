@@ -146,7 +146,8 @@ test("buyer journey", async ({ page }) => {
   await scrollSlowly(page, -900);
   await caption(page, null);
 
-  // 3. Search and a listing
+  // 3. Search and a listing (on phones the search box opens from the search icon in the top bar)
+  await page.getByRole("button", { name: "Search", exact: true }).filter({ visible: true }).first().click();
   const search = page.getByLabel("Search products, services and sellers").filter({ visible: true }).first();
   await search.click();
   await search.pressSequentially("Meat pie", { delay: 90 });

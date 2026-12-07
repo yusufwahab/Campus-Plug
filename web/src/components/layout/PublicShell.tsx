@@ -1,8 +1,8 @@
 "use client";
-import { Search, ShieldCheck } from "lucide-react";
+import { Search, ShieldCheck, X } from "lucide-react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { useId, useState } from "react";
+import { usePathname, useRouter } from "next/navigation";
+import { useEffect, useId, useState } from "react";
 import type { ReactNode } from "react";
 import { Button } from "@/components/ui/Button";
 import { Logo } from "@/components/ui/Logo";
@@ -16,7 +16,7 @@ import { NotificationBell } from "./NotificationBell";
 import { AnnouncementBanner } from "./AnnouncementBanner";
 import { InstallPrompt } from "./InstallPrompt";
 
-function SearchBox({ className }: { className?: string }) {
+function SearchBox({ className, autoFocus = false, onDone }: { className?: string; autoFocus?: boolean; onDone?: () => void }) {
   const router = useRouter();
   const [q, setQ] = useState("");
   const id = useId(); // the desktop and phone search boxes are both on the page, so each needs its own id
@@ -27,6 +27,7 @@ function SearchBox({ className }: { className?: string }) {
       onSubmit={(e) => {
         e.preventDefault();
         router.push(q.trim() ? `/search?q=${encodeURIComponent(q.trim())}` : "/search");
+        onDone?.();
       }}
     >
       <label htmlFor={id} className="sr-only">
@@ -36,6 +37,9 @@ function SearchBox({ className }: { className?: string }) {
         <Search className="pointer-events-none absolute left-4 top-1/2 size-4 -translate-y-1/2 text-muted" aria-hidden="true" />
         <input
           id={id}
+          type="search"
+          enterKeyHint="search"
+          autoFocus={autoFocus}
           value={q}
           onChange={(e) => setQ(e.target.value)}
           placeholder="Search products, services, sellers or CP-P-48213"
@@ -43,6 +47,68 @@ function SearchBox({ className }: { className?: string }) {
         />
       </div>
     </form>
+  );
+}
+
+/**
+ * Phone search: a search icon in the top bar opens a panel that slides down under the header,
+ * holding the search box (focused, so the keyboard comes up) and the location choice.
+ * This keeps the phone top bar to one short row: logo, search, cart, account.
+ */
+function PhoneSearch() {
+  const [open, setOpen] = useState(false);
+  const pathname = usePathname();
+  const [openedOn, setOpenedOn] = useState(pathname);
+  if (open && pathname !== openedOn) {
+    // Moving to another page closes the panel.
+    setOpen(false);
+  }
+
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [open]);
+
+  return (
+    <>
+      <button
+        type="button"
+        onClick={() => {
+          setOpenedOn(pathname);
+          setOpen((v) => !v);
+        }}
+        aria-label={open ? "Close search" : "Search"}
+        aria-expanded={open}
+        aria-controls="phone-search"
+        className="grid size-11 place-items-center rounded-full hover:bg-white"
+      >
+        {open ? <X className="size-5" aria-hidden="true" /> : <Search className="size-5" aria-hidden="true" />}
+      </button>
+      {open && (
+        <>
+          {/* The header uses backdrop-blur, which pins `fixed` children to the header, so the dimmed backdrop is absolute and screen-tall instead. */}
+          <button
+            type="button"
+            aria-hidden="true"
+            tabIndex={-1}
+            onClick={() => setOpen(false)}
+            className="absolute inset-x-0 top-full h-dvh cursor-default bg-ink/20"
+          />
+          <div
+            id="phone-search"
+            className="absolute inset-x-0 top-full space-y-3 border-b border-line bg-ground px-4 pb-4 pt-3 shadow-lg animate-[introIn_.18s_ease-out]"
+          >
+            <SearchBox autoFocus onDone={() => setOpen(false)} />
+            <div className="flex items-center justify-between gap-3">
+              <span className="text-sm text-muted">Showing listings near</span>
+              <LocationSelector />
+            </div>
+          </div>
+        </>
+      )}
+    </>
   );
 }
 
@@ -92,8 +158,8 @@ export function PublicShell({ children, installPrompt = true }: { children: Reac
               )
             )}
           </nav>
-          <div className="ml-auto flex items-center gap-1 md:hidden">
-            <LocationSelector />
+          <div className="ml-auto flex shrink-0 items-center gap-0.5 md:hidden">
+            <PhoneSearch />
             <CartLink />
             {me.data ? (
               <AccountChip user={me.data} showName={false} />
@@ -105,9 +171,6 @@ export function PublicShell({ children, installPrompt = true }: { children: Reac
               )
             )}
           </div>
-        </div>
-        <div className="px-4 pb-2 md:hidden">
-          <SearchBox />
         </div>
       </header>
       <main id="main" className="mx-auto w-full max-w-7xl flex-1 px-4 pb-28 pt-4 md:px-6 md:pb-10">
