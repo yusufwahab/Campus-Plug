@@ -12,7 +12,7 @@ test("waitlist: a teaser with no branding, no navigation and no links", async ({
   await expect(page.getByRole("banner")).toHaveCount(0);
   await expect(page.getByRole("contentinfo")).toHaveCount(0);
   const text = (await page.locator("body").innerText()).toLowerCase();
-  for (const word of ["campus plug", "marketplace", "buy", "sell"]) expect(text, word).not.toContain(word);
+  for (const word of ["kampus trade", "campus plug", "marketplace", "buy", "sell"]) expect(text, word).not.toContain(word);
   expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
   const results = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa"]).analyze();
   expect(results.violations.map((v) => v.id)).toEqual([]);

@@ -9,7 +9,7 @@ Legend: [x] built and the checks listed ran and passed. "Not verified" items are
 | 2 Accounts and roles | [x] | sign-up, login, email code confirmation, onboarding, password reset, admin two-step (TOTP), roles and add-on permissions |
 | 3 Marketplace | [x] | listings, search, categories, shops, seller dashboard, saved items, reports |
 | 4 Verification and Admin | [x] | identity verification, verifier and hall rep, trust levels, Admin back office with reasons and activity log |
-| 5 Chat and notifications | [x] | chat with read receipts, phone sharing by agreement, Plug Me requests, in-app, push and email channels |
+| 5 Chat and notifications | [x] | chat with read receipts, phone sharing by agreement, campus requests, in-app, push and email channels |
 | 6 Payments and orders | [x] | orders, held funds, ledger, payouts, refunds, disputes, job runner |
 | 7 Promotions and growth | [x] | seller and campaign promo codes, premium plans, boosts, reviews, analytics |
 | 8 Hardening | [x] | row-level security migration, production startup checks, security headers, dependency audit, test isolation |

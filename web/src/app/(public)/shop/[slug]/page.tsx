@@ -15,7 +15,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const shop = await serverApiOrNull<ShopPage>(`/shops/${slug}`);
   if (!shop) return { title: "Shop not found" };
   const count = shop.products.length + shop.services.length;
-  const title = `${shop.seller.name} on Campus Plug`;
+  const title = `${shop.seller.name} on Kampus Trade`;
   const description = `${shop.seller.bio || shop.seller.name}. ${count} listing${count === 1 ? "" : "s"} at ${shop.seller.campus_name ?? "your campus"}.`;
   const image = `${process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000"}/shop/${slug}/og`;
   return { title, description, alternates: { canonical: `/shop/${slug}` }, openGraph: { title, description, images: [{ url: image, width: 1200, height: 630 }] }, twitter: { card: "summary_large_image", title, description, images: [image] } };
@@ -53,7 +53,7 @@ export default async function ShopPageView({ params }: { params: Promise<{ slug:
           </p>
           {seller.holiday_mode && <Badge tone="pending">On holiday: listings are paused</Badge>}
         </div>
-        <ShareButton path={`/shop/${seller.slug}`} title={`${seller.name} on Campus Plug`} label="Share shop" />
+        <ShareButton path={`/shop/${seller.slug}`} title={`${seller.name} on Kampus Trade`} label="Share shop" />
       </header>
       <ShopTabs products={products} services={services} slug={seller.slug} />
     </div>

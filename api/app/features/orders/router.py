@@ -338,7 +338,7 @@ def record_offline(body: OfflineDealIn, user: CurrentUser, db: DB) -> OrderOut:
         other,
         "order.new",
         f"Confirm your cash deal {order.public_id}",
-        "Not protected: cash and transfers cannot be refunded by Campus Plug.",
+        "Not protected: cash and transfers cannot be refunded by Kampus Trade.",
         f"/orders/{order.public_id}" if other == convo.buyer_id else f"/seller/orders/{order.public_id}",
     )
     db.commit()

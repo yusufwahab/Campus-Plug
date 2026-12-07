@@ -53,7 +53,7 @@ def start_shop(body: ShopStartIn, user: CurrentUser, db: DB) -> SellerOut:
     if db.scalar(select(Shop.id).where(Shop.user_id == user.id)):
         raise HTTPException(409, "You already have a shop.")
     if body.vendor_type == "vendor" and not get_setting(db, "allow_vendors"):
-        raise HTTPException(403, "Only students can sell on Campus Plug right now.")
+        raise HTTPException(403, "Only students can sell on Kampus Trade right now.")
     campus_id = user.campus_id or db.scalar(select(Campus.id).where(Campus.enabled.is_(True)).order_by(Campus.id))
     if campus_id is None:
         raise HTTPException(409, "No campus is available yet.")

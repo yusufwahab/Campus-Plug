@@ -419,7 +419,7 @@ def test_banned_items_announcements_and_policies(client, h):
     client.post(f"{API}/admin/banned-items", json={"name": "Counterfeit phones", "reason": "Illegal", "extra_review": False}, headers=admin)
     assert [b["name"] for b in client.get(f"{API}/banned-items").json()] == ["Counterfeit phones"]
     a = client.post(
-        f"{API}/admin/announcements", json={"title": "Welcome", "body": "Campus Plug is live", "audience": "all"}, headers=admin
+        f"{API}/admin/announcements", json={"title": "Welcome", "body": "Kampus Trade is live", "audience": "all"}, headers=admin
     ).json()
     assert [x["title"] for x in client.get(f"{API}/announcements").json()] == ["Welcome"]
     client.post(f"{API}/admin/announcements/{a['id']}/active", params={"active": False}, headers=admin)

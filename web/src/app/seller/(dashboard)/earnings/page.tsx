@@ -20,7 +20,7 @@ export default function SellerEarnings() {
   const tiles: [string, number, string?][] = [
     ["Gross sales", e.gross_sales_kobo],
     ["Discounts you gave", e.discounts_kobo],
-    ["Campus Plug commission", e.commission_kobo],
+    ["Kampus Trade commission", e.commission_kobo],
     ["Net earnings", e.net_earnings_kobo, "Sales after commission"],
     ["Held funds", e.held_kobo, "Paid by buyers, waiting for delivery confirmation"],
     ["Payouts processing", e.processing_payouts_kobo],

@@ -290,7 +290,7 @@ def test_push_subscriptions_are_per_user_and_removable(client, h, db):
     assert db.query(PushSubscription).count() == 0
 
 
-# ---- Plug Me ------------------------------------------------------------------------------------------------------
+# ---- Requests ------------------------------------------------------------------------------------------------------
 
 
 def test_plug_me_request_notifies_matching_sellers_and_they_can_respond(client, h, db):

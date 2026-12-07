@@ -50,7 +50,7 @@ test("complete order: discover, buy, pay, deliver, confirm, payout and receipt",
   await seller.page.goto("/seller/orders");
   await expect(seller.page.getByText(orderId).first()).toBeVisible();
   await sellerFlow(seller.page, orderId, ["Mark preparing", "Ready or out for delivery", "Mark delivered"]);
-  await expect(seller.page.getByText("Campus Plug commission (20%)")).toBeVisible();
+  await expect(seller.page.getByText("Kampus Trade commission (20%)")).toBeVisible();
   await expect(seller.page.getByText("-₦600").first()).toBeVisible();
   await expect(seller.page.getByText("₦2,900").first()).toBeVisible(); // 3,000 - 600 + 500 delivery
 

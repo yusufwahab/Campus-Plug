@@ -45,7 +45,7 @@ function slides(): Slide[] {
           <Image src="/icons/icon-512.png" alt="" width={512} height={512} priority className="size-40 rounded-[2.25rem] shadow-2xl shadow-black/50" />
         </Rings>
       ),
-      title: <>Welcome to Campus Plug.</>,
+      title: <>Welcome to Kampus Trade.</>,
       body: "UNILAG's own marketplace. Buy, sell and book services from students around you.",
     },
     {
@@ -124,7 +124,7 @@ function slides(): Slide[] {
       ),
       title: (
         <>
-          Got something? <span className="text-lime">Plug it.</span>
+          Got something? <span className="text-lime">Trade it.</span>
         </>
       ),
       body: "Sellers list products or services in minutes, chat with buyers and get paid to their bank. Get verified for a badge buyers trust.",
@@ -186,7 +186,7 @@ export function Intro() {
     <div
       role="dialog"
       aria-modal="true"
-      aria-label="Welcome to Campus Plug"
+      aria-label="Welcome to Kampus Trade"
       className="fixed inset-0 z-[60] overflow-y-auto bg-forest text-white"
       style={{ backgroundImage: "radial-gradient(circle at 50% 35%, rgba(200,244,90,0.14), transparent 60%)" }}
       onTouchStart={(e) => (touch.current = e.touches[0].clientX)}
@@ -201,7 +201,7 @@ export function Intro() {
         <div className="flex items-center justify-between">
           <p className="flex items-center gap-2 font-heading text-lg font-extrabold">
             <Image src="/brand/icon-96.png" alt="" width={36} height={36} className="rounded-[9px]" />
-            Campus <span className="text-lime">Plug</span>
+            Kampus <span className="text-lime">Trade</span>
           </p>
           {!last && (
             <button type="button" onClick={close} className="min-h-11 px-2 font-semibold text-white/80 hover:text-white">

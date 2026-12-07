@@ -82,7 +82,7 @@ export function OrderDetail({ id, base }: { id: string; base: "buyer" | "seller"
     cancel: { title: "Cancel this order?", body: o.status === "pending_payment" ? "Nothing has been charged." : "You will be refunded in full.", label: "Cancel order", destructive: true, needsReason: true },
     decline: { title: "Decline this order?", body: "The buyer is refunded in full and the order is cancelled.", label: "Decline order", destructive: true, needsReason: true },
     buyer_no_show: { title: "Report a no-show?", body: "The booking time has passed. An Admin will review what happened.", label: "Report no-show", destructive: true },
-    confirm_offline: { title: "Confirm this cash deal?", body: "Cash and direct transfer deals are Not protected: Campus Plug cannot refund them. Only confirm once the deal is done.", label: "Confirm deal" },
+    confirm_offline: { title: "Confirm this cash deal?", body: "Cash and direct transfer deals are Not protected: Kampus Trade cannot refund them. Only confirm once the deal is done.", label: "Confirm deal" },
   };
 
   return (
@@ -96,7 +96,7 @@ export function OrderDetail({ id, base }: { id: string; base: "buyer" | "seller"
         <ProtectionBadge order={o} />
       </div>
       {o.listing_type === "service" && <BookingCard order={o} />}
-      {!o.protected && <p className="rounded-input bg-pending-bg p-3 text-sm text-pending-fg">This is a cash or direct transfer deal. It is Not protected: Campus Plug cannot refund or settle disputes for it.</p>}
+      {!o.protected && <p className="rounded-input bg-pending-bg p-3 text-sm text-pending-fg">This is a cash or direct transfer deal. It is Not protected: Kampus Trade cannot refund or settle disputes for it.</p>}
 
       <FormError message={error} />
       <div className="flex flex-wrap gap-2" role="group" aria-label="Order actions">
@@ -128,7 +128,7 @@ export function OrderDetail({ id, base }: { id: string; base: "buyer" | "seller"
               {o.seller_discount_kobo > 0 && <Row label="Your discount" value={`-${naira(o.seller_discount_kobo)}`} />}
               {o.delivery_fee_kobo > 0 && <Row label="Delivery fee" value={naira(o.delivery_fee_kobo)} />}
               <Row label="Buyer pays" value={naira(o.buyer_total_kobo)} />
-              {o.commission_kobo != null && <Row label={`Campus Plug commission (${(o.commission_bps ?? 0) / 100}%)`} value={`-${naira(o.commission_kobo)}`} />}
+              {o.commission_kobo != null && <Row label={`Kampus Trade commission (${(o.commission_bps ?? 0) / 100}%)`} value={`-${naira(o.commission_kobo)}`} />}
               {o.refunded_item_kobo > 0 && <Row label="Refunded to buyer" value={`-${naira(o.refunded_item_kobo)}`} />}
               <Row label="You receive" value={naira(o.seller_amount_kobo ?? 0)} strong />
               {o.payout_status && <Row label="Payout" value={o.payout_status} />}

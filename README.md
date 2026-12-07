@@ -1,4 +1,4 @@
-# Campus Plug
+# Kampus Trade
 
 A campus marketplace for students: products and services, buyer-seller chat, protected in-app payments with held funds, seller verification, reviews, and an Admin back office.
 

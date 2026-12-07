@@ -41,7 +41,7 @@ def validate(body: ValidateIn, user: CurrentUser, db: DB) -> ValidateOut:
     result = promos.evaluate(db, user, listing, body.code, listing.price_kobo, body.quantity)
     amount = result.seller_discount_kobo or result.platform_discount_kobo
     return ValidateOut(
-        discount_kobo=amount, description="Seller discount" if result.seller_discount_kobo else "Campus Plug campaign discount"
+        discount_kobo=amount, description="Seller discount" if result.seller_discount_kobo else "Kampus Trade campaign discount"
     )
 
 

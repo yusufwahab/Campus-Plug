@@ -89,7 +89,7 @@ test("home shows every category and listing sections", async ({ page }) => {
   await expect(page.getByRole("heading", { name: "New listings" })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Popular" })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Near you" })).toBeVisible();
-  await expect(page.getByRole("heading", { name: /Plug Me/ })).toBeVisible();
+  await expect(page.getByRole("heading", { name: /Ask for it/ })).toBeVisible();
   await nav.getByRole("link", { name: "Gadgets" }).click();
   await expect(page).toHaveURL(/categories\/gadgets/);
   await expect(page.getByRole("link", { name: /Redmi Note 11/ })).toBeVisible();
@@ -126,7 +126,7 @@ test("filters modal works on small screens", async ({ page }, info) => {
 });
 
 test("static pages render and contact form submits", async ({ page }) => {
-  for (const [path, heading] of [["/how-it-works", "How Campus Plug works"], ["/sell", "Sell on Campus Plug"], ["/help", "Help centre"], ["/terms", "Terms of use"], ["/privacy", "Privacy policy"], ["/seller-rules", "Seller rules"]] as const) {
+  for (const [path, heading] of [["/how-it-works", "How Kampus Trade works"], ["/sell", "Sell on Kampus Trade"], ["/help", "Help centre"], ["/terms", "Terms of use"], ["/privacy", "Privacy policy"], ["/seller-rules", "Seller rules"]] as const) {
     await page.goto(path);
     await expect(page.getByRole("heading", { name: heading, level: 1 })).toBeVisible();
   }

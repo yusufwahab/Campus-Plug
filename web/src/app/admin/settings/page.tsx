@@ -21,7 +21,7 @@ type Def = { key: string; label: string; help: string; kind: Kind; unit?: string
 
 const defs: Def[] = [
   { group: "Money", key: "commission_bps", label: "Default commission", help: "Charged on the item price after seller discounts, never on delivery. Applies to new orders only.", kind: "bps" },
-  { group: "Money", key: "provider_fee_absorbed", label: "Platform absorbs payment provider fee", help: "When on, the provider fee comes out of Campus Plug's commission, not the seller's payout.", kind: "bool" },
+  { group: "Money", key: "provider_fee_absorbed", label: "Platform absorbs payment provider fee", help: "When on, the provider fee comes out of Kampus Trade's commission, not the seller's payout.", kind: "bool" },
   { group: "Money", key: "instant_split", label: "Instant split fallback", help: "Pay the seller straight away instead of holding funds. Only for when holding cannot be done safely.", kind: "bool" },
   { group: "Money", key: "high_value_threshold_kobo", label: "High-value price needing verification", help: "Listings at or above this price need a verified seller.", kind: "kobo" },
   { group: "Trust", key: "student_email_domains", label: "Student email domains", help: "Sellers who confirm an email on one of these domains get a Student email badge. Separate with commas.", kind: "list" },

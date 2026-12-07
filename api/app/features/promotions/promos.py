@@ -74,7 +74,7 @@ def evaluate(db: Session, user: User, listing: Listing, code: str, unit_price_ko
 
 def price_with_promo(db: Session, user: User, listing: Listing, code: str, unit_price_kobo: int, quantity: int) -> dict[str, Any]:
     """Keyword arguments for create_order. Seller codes lower the price the commission is charged on;
-    platform campaign codes are paid by Campus Plug, so the seller's payout is unchanged."""
+    platform campaign codes are paid by Kampus Trade, so the seller's payout is unchanged."""
     result = evaluate(db, user, listing, code, unit_price_kobo, quantity)
     return {
         "seller_discount_kobo": result.seller_discount_kobo,

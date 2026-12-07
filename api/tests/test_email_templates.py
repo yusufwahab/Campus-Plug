@@ -12,7 +12,7 @@ def test_code_email_shows_the_code_big_and_in_plain_text_too():
     assert "6&nbsp;8&nbsp;8&nbsp;1&nbsp;7&nbsp;9" in m.html and "#c9f26c" in m.html and "#163a2c" in m.html
     assert "expires in 10 minutes" in m.html
     assert "688179" in m.text and "<" not in m.text
-    assert m.subject == "Your Campus Plug code"
+    assert m.subject == "Your Kampus Trade code"
     assert "688179" in m.html.split("</div>", 1)[0]  # the code is also in the hidden preview line shown in the inbox list
 
 
@@ -46,7 +46,7 @@ def test_brevo_sends_the_html_version_alongside_the_text(monkeypatch):
 
     monkeypatch.setattr(email_module.httpx, "post", fake_post)
     m = code_email("123456")
-    BrevoEmail("k", "no-reply@campusplug.example", "Campus Plug").send("a@example.com", m.subject, m.text, m.html)
+    BrevoEmail("k", "no-reply@campusplug.example", "Kampus Trade").send("a@example.com", m.subject, m.text, m.html)
     assert seen["textContent"] == m.text and seen["htmlContent"] == m.html
 
 
@@ -57,6 +57,6 @@ def test_signup_and_reset_emails_use_the_branded_layout(client):
         f"{API}/auth/signup", json={"email": "ada@example.com", "password": "password123", "full_name": "Ada Obi", "phone": "08031234567"}
     )
     code_html = LocalEmail.html_outbox[-1]
-    assert "Confirm your email" in code_html and "Campus" in code_html
+    assert "Confirm your email" in code_html and "Kampus" in code_html
     client.post(f"{API}/auth/forgot", json={"email": "ada@example.com"})
     assert "Reset my password" in LocalEmail.html_outbox[-1]

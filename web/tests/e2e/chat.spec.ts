@@ -128,7 +128,7 @@ test("a chat nobody reported stays private from admins", async ({ page }) => {
   expect(me.status).toBe(200);
 });
 
-test("Plug Me: buyer posts a request, a matching seller is notified and replies in chat", async ({ page, browser }, info) => {
+test("Requests: buyer posts a request, a matching seller is notified and replies in chat", async ({ page, browser }, info) => {
   const title = `Need a USB fan ${info.project.name}${Date.now()}`;
   await login(page, "buyer2@example.com");
   await page.goto("/requests/new");

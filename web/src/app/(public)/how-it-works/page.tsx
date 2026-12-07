@@ -3,11 +3,11 @@ import { ProsePage } from "@/components/layout/Prose";
 import { Button } from "@/components/ui/Button";
 import { steps } from "@/lib/content";
 
-export const metadata: Metadata = { title: "How it works", description: "Discover, chat, pay safely, receive, confirm and review on Campus Plug." };
+export const metadata: Metadata = { title: "How it works", description: "Discover, chat, pay safely, receive, confirm and review on Kampus Trade." };
 
 export default function HowItWorksPage() {
   return (
-    <ProsePage title="How Campus Plug works" intro="From finding something to leaving a review, in five steps.">
+    <ProsePage title="How Kampus Trade works" intro="From finding something to leaving a review, in five steps.">
       <ol className="space-y-3">
         {steps.map((s, i) => (
           <li key={s.title} className="flex gap-4 rounded-card border border-line bg-white p-4">

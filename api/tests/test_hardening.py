@@ -87,7 +87,7 @@ def test_brevo_sends_through_the_transactional_api_without_logging_the_message(m
         return httpx.Response(401, json={"code": "unauthorized", "message": "Key not found"})
 
     monkeypatch.setattr(email_module.httpx, "post", fake_post)
-    sender = email_module.BrevoEmail("secret-key", "no-reply@campusplug.example", "Campus Plug")
+    sender = email_module.BrevoEmail("secret-key", "no-reply@campusplug.example", "Kampus Trade")
     with caplog.at_level("ERROR", logger="campusplug.email"):
         sender.send("ada@example.com", "Your code", "Your code is 123456")
     assert seen["url"] == "https://api.brevo.com/v3/smtp/email"

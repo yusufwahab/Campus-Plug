@@ -73,7 +73,7 @@ export default async function HomePage() {
 
       <section className="flex flex-col gap-3 rounded-card border border-line bg-white p-5 md:flex-row md:items-center md:justify-between md:p-6">
         <div>
-          <h2 className="text-lg font-extrabold">Can&apos;t find it? Plug Me.</h2>
+          <h2 className="text-lg font-extrabold">Can&apos;t find it? Ask for it.</h2>
           <p className="text-sm text-muted">Tell the campus what you need and sellers will message you.</p>
         </div>
         <Link href="/requests/new" className="inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold underline underline-offset-4">

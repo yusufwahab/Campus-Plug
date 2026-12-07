@@ -44,7 +44,7 @@ export default function AdminCommission() {
       <Card className="mt-4 space-y-2">
         <h2 className="text-lg font-bold">Rules in force for new orders</h2>
         <p>Default commission: <strong>{c.default_bps / 100}%</strong> of the item price after seller discounts, never on delivery fees.</p>
-        <p>Payment provider fee is paid by: <strong>{c.provider_fee_absorbed ? "Campus Plug (out of commission)" : "the seller"}</strong>.</p>
+        <p>Payment provider fee is paid by: <strong>{c.provider_fee_absorbed ? "Kampus Trade (out of commission)" : "the seller"}</strong>.</p>
         <p>Funds: <strong>{c.instant_split ? "instant split (seller paid at payment time)" : "held until the buyer confirms delivery"}</strong>.</p>
         <p className="text-sm text-muted">Rate changes apply to new orders only. Existing orders keep the rate they were created with. Precedence: seller override, then plan, then category, then default.</p>
       </Card>

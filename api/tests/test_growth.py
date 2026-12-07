@@ -131,7 +131,7 @@ def test_platform_funded_code_keeps_seller_payout_whole(client, h, trade, db):
     trade.pay(o["public_id"])
     mine = trade.get(o["public_id"], "seller")
     assert mine["commission_kobo"] == 2_000 * NAIRA and mine["seller_amount_kobo"] == 8_000 * NAIRA  # seller unaffected
-    assert ledger.balance(db, ledger.PROMO_COST) == 2_000 * NAIRA  # Campus Plug carries the cost
+    assert ledger.balance(db, ledger.PROMO_COST) == 2_000 * NAIRA  # Kampus Trade carries the cost
 
 
 def test_admin_promo_needs_reason_and_unique_code(client, h):

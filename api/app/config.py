@@ -22,7 +22,7 @@ class Settings(BaseSettings):
     email_provider: str = "local"
     brevo_api_key: str = ""
     email_from: str = ""
-    email_from_name: str = "Campus Plug"
+    email_from_name: str = "Kampus Trade"
     feature_sms: bool = False
     expose_dev_codes: bool = False
     access_token_minutes: int = 60 * 12

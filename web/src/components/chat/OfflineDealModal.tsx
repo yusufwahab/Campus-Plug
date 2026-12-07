@@ -36,7 +36,7 @@ export function OfflineDealModal({ open, conversationId, defaultPriceKobo, iAmSe
   return (
     <Modal open={open} title="Record a cash deal" onClose={onClose}>
       <form onSubmit={submit} className="space-y-3" noValidate>
-        <p className="rounded-input bg-pending-bg p-3 text-sm text-pending-fg">Cash and direct transfers are Not protected. Campus Plug cannot refund them or settle disputes. Pay in the app for protection.</p>
+        <p className="rounded-input bg-pending-bg p-3 text-sm text-pending-fg">Cash and direct transfers are Not protected. Kampus Trade cannot refund them or settle disputes. Pay in the app for protection.</p>
         <Input label="Agreed price (₦)" inputMode="decimal" value={price} onChange={(e) => setPrice(e.target.value)} />
         <Input label="Quantity" inputMode="numeric" value={quantity} onChange={(e) => setQuantity(e.target.value)} />
         <FormError message={error} />

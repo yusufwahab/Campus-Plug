@@ -38,7 +38,7 @@ function Choose({ next }: { next: string }) {
     { as: "seller", icon: Store, title: "I want to sell", body: "Open a shop and list what you sell. You set a password, confirm your email and get verified." },
   ];
   return (
-    <AuthCard title="Join Campus Plug" subtitle="What would you like to do first? You can always do both with the same account.">
+    <AuthCard title="Join Kampus Trade" subtitle="What would you like to do first? You can always do both with the same account.">
       <div className="space-y-3">
         {options.map(({ as, icon: Icon, title, body }) => (
           <Link key={as} href={q(as)} className="group flex items-center gap-4 rounded-card border-2 border-line p-4 transition-colors hover:border-ink">

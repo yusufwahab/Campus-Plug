@@ -60,7 +60,7 @@ function NewRequest() {
 
   return (
     <div className="mx-auto max-w-xl space-y-4">
-      <h1 className="text-3xl font-extrabold">Plug Me</h1>
+      <h1 className="text-3xl font-extrabold">Ask the campus</h1>
       <p className="text-sm text-muted">Tell the campus what you need. Sellers who can help will message you.</p>
       <Card>
         <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4" noValidate>

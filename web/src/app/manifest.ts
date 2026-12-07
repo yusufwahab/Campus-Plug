@@ -2,8 +2,8 @@ import type { MetadataRoute } from "next";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "Campus Plug",
-    short_name: "Campus Plug",
+    name: "Kampus Trade",
+    short_name: "Kampus Trade",
     description: "Trusted products and services on your campus.",
     start_url: "/",
     scope: "/",

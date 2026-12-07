@@ -26,7 +26,7 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
   if (!listing) return { title: "Listing not found" };
   const price = priceRange(listing.price_kobo, listing.price_max_kobo);
   const title = `${listing.title} - ${price}`;
-  const description = `${listing.description.slice(0, 140) || listing.title} Sold by ${listing.seller_name} on Campus Plug.`;
+  const description = `${listing.description.slice(0, 140) || listing.title} Sold by ${listing.seller_name} on Kampus Trade.`;
   const image = assetUrl(listing.images[0]?.url) ?? `${SITE}/listing/${id}/og`;
   return {
     title,

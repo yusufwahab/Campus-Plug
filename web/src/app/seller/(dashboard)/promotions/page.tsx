@@ -100,7 +100,7 @@ function Content() {
     <div className="space-y-8">
       <h1 className="text-2xl font-extrabold md:text-3xl">Promotions</h1>
       <p className="max-w-prose text-sm text-muted">
-        Discount codes you create come out of your price, so commission is charged on what the buyer actually pays. Plans and boosts are paid to Campus Plug.
+        Discount codes you create come out of your price, so commission is charged on what the buyer actually pays. Plans and boosts are paid to Kampus Trade.
       </p>
       {error && <FormError message={error} />}
 
@@ -110,7 +110,7 @@ function Content() {
         ) : plans.isError ? (
           <ErrorState message={plans.error.message} onRetry={() => void plans.refetch()} />
         ) : plans.data.plans.length === 0 ? (
-          <EmptyState title="No plans yet" body="Premium plans will appear here when Campus Plug publishes them." />
+          <EmptyState title="No plans yet" body="Premium plans will appear here when Kampus Trade publishes them." />
         ) : (
           <>
             {plans.data.current_plan && (
@@ -144,7 +144,7 @@ function Content() {
 
       <Section id="boosts" title="Boost a listing">
         <Card className="space-y-3">
-          <p className="text-sm text-muted">A boosted listing is shown first in search and marked Sponsored, after Campus Plug approves it. A rejected boost is refunded.</p>
+          <p className="text-sm text-muted">A boosted listing is shown first in search and marked Sponsored, after Kampus Trade approves it. A rejected boost is refunded.</p>
           <div className="grid gap-3 md:grid-cols-3">
             <Select label="Listing" value={boostForm.listing} onChange={(e) => setBoostForm({ ...boostForm, listing: e.target.value })}>
               <option value="">Choose a listing</option>
@@ -219,7 +219,7 @@ function Content() {
         )}
       </Section>
 
-      <Section id="admin-code" title="Have a code from Campus Plug?">
+      <Section id="admin-code" title="Have a code from Kampus Trade?">
         <form
           noValidate
           className="flex flex-wrap items-end gap-3"

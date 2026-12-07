@@ -69,7 +69,7 @@ class PushSubscription(Base):
 
 
 class PlugRequest(Base):
-    """A buyer's 'Plug Me' request: what they need, budget, hall and deadline."""
+    """A buyer's request to the campus: what they need, budget, hall and deadline."""
 
     __tablename__ = "plug_requests"
     id: Mapped[int] = mapped_column(primary_key=True)

@@ -37,3 +37,4 @@ api/email_previews/
 email_previews/
 api/.pgdata/
 .pgdata/
+web/promo/out/

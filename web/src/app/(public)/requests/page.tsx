@@ -44,13 +44,13 @@ function Requests() {
               {categories.data?.map((c) => <option key={c.slug} value={c.slug}>{c.name}</option>)}
             </Select>
           </div>
-          <Button href="/requests/new">Plug Me</Button>
+          <Button href="/requests/new">Post a request</Button>
         </div>
       </div>
       {feed.isPending && <div role="status" aria-label="Loading" className="grid gap-3 md:grid-cols-2">{Array.from({ length: 4 }, (_, i) => <Skeleton key={i} className="h-28" />)}</div>}
       {feed.isError && <ErrorState message={feed.error.message} onRetry={() => void feed.refetch()} />}
-      {feed.data && !feed.data.length && mine && <EmptyState title="You have not asked for anything yet" body="Post a Plug Me request and sellers will message you." action={{ label: "Post a request", href: "/requests/new" }} />}
-      {feed.data && !feed.data.length && !mine && <EmptyState title="No open requests" body="Need something? Post a Plug Me request and sellers will message you." action={{ label: "Post a request", href: "/requests/new" }} />}
+      {feed.data && !feed.data.length && mine && <EmptyState title="You have not asked for anything yet" body="Post a request and sellers will message you." action={{ label: "Post a request", href: "/requests/new" }} />}
+      {feed.data && !feed.data.length && !mine && <EmptyState title="No open requests" body="Need something? Post a request and sellers will message you." action={{ label: "Post a request", href: "/requests/new" }} />}
       {feed.data && feed.data.length > 0 && (
         <ul className="grid gap-3 md:grid-cols-2">
           {feed.data.map((r) => <li key={r.id}><RequestCard r={r} /></li>)}

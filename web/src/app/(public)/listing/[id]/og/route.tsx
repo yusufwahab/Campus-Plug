@@ -7,12 +7,12 @@ import type { ListingDetail } from "@/lib/types";
 export async function GET(_req: Request, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const l = await serverApiOrNull<ListingDetail>(`/listings/${id}`);
-  const title = l?.title ?? "Campus Plug";
+  const title = l?.title ?? "Kampus Trade";
   const price = l ? priceRange(l.price_kobo, l.price_max_kobo) : "";
   return new ImageResponse(
     (
       <div style={{ width: "100%", height: "100%", display: "flex", flexDirection: "column", justifyContent: "space-between", background: "#163A2C", color: "white", padding: 72 }}>
-        <div style={{ display: "flex", alignItems: "center", gap: 16, fontSize: 36, color: "#C9F26C" }}>Campus Plug</div>
+        <div style={{ display: "flex", alignItems: "center", gap: 16, fontSize: 36, color: "#C9F26C" }}>Kampus Trade</div>
         <div style={{ display: "flex", flexDirection: "column", gap: 20 }}>
           <div style={{ fontSize: 76, fontWeight: 800, lineHeight: 1.05 }}>{title.slice(0, 70)}</div>
           <div style={{ fontSize: 64, color: "#C9F26C", fontWeight: 800 }}>{price}</div>

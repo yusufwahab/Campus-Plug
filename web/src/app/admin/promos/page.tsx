@@ -39,7 +39,7 @@ export default function AdminPromos() {
         <Button onClick={() => { setForm(blank); setOpen(true); }}>New code</Button>
       </PageHeader>
       <p className="mb-3 max-w-prose text-sm text-muted">
-        Campaign codes give buyers a discount that Campus Plug pays for, so seller payouts do not change. Seller commission codes lower a shop&apos;s commission on new orders.
+        Campaign codes give buyers a discount that Kampus Trade pays for, so seller payouts do not change. Seller commission codes lower a shop&apos;s commission on new orders.
       </p>
       <DataTable
         label="Promo codes"
@@ -67,7 +67,7 @@ export default function AdminPromos() {
       >
         <Input label="Code" value={form.code} onChange={(e) => setForm({ ...form, code: e.target.value })} hint="3 to 20 letters or numbers" />
         <Select label="Type" value={form.kind} onChange={(e) => setForm({ ...form, kind: e.target.value })}>
-          <option value="admin_buyer">Buyer campaign (Campus Plug pays)</option>
+          <option value="admin_buyer">Buyer campaign (Kampus Trade pays)</option>
           <option value="admin_seller">Seller commission rate</option>
         </Select>
         {form.kind === "admin_buyer" ? (

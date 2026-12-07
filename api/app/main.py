@@ -34,7 +34,7 @@ logger = logging.getLogger("campusplug.api")
 
 def create_app() -> FastAPI:
     settings = get_settings()
-    app = FastAPI(title="Campus Plug API", version="0.1.0", docs_url=None if settings.is_production else "/docs")
+    app = FastAPI(title="Kampus Trade API", version="0.1.0", docs_url=None if settings.is_production else "/docs")
 
     # Registered BEFORE the CORS middleware so it sits inside it. An unhandled crash then becomes an ordinary JSON 500 that
     # still carries the CORS headers (otherwise the browser reports a misleading "blocked by CORS" instead of the real error),

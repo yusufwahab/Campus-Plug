@@ -1,7 +1,7 @@
 {
   "openapi": "3.1.0",
   "info": {
-    "title": "Campus Plug API",
+    "title": "Kampus Trade API",
     "version": "0.1.0"
   },
   "paths": {

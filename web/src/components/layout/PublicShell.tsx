@@ -2,7 +2,7 @@
 import { Search, ShieldCheck } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useId, useState } from "react";
 import type { ReactNode } from "react";
 import { Button } from "@/components/ui/Button";
 import { Logo } from "@/components/ui/Logo";
@@ -19,6 +19,7 @@ import { InstallPrompt } from "./InstallPrompt";
 function SearchBox({ className }: { className?: string }) {
   const router = useRouter();
   const [q, setQ] = useState("");
+  const id = useId(); // the desktop and phone search boxes are both on the page, so each needs its own id
   return (
     <form
       role="search"
@@ -28,13 +29,13 @@ function SearchBox({ className }: { className?: string }) {
         router.push(q.trim() ? `/search?q=${encodeURIComponent(q.trim())}` : "/search");
       }}
     >
-      <label htmlFor="site-search" className="sr-only">
+      <label htmlFor={id} className="sr-only">
         Search products, services and sellers
       </label>
       <div className="relative">
         <Search className="pointer-events-none absolute left-4 top-1/2 size-4 -translate-y-1/2 text-muted" aria-hidden="true" />
         <input
-          id="site-search"
+          id={id}
           value={q}
           onChange={(e) => setQ(e.target.value)}
           placeholder="Search products, services, sellers or CP-P-48213"

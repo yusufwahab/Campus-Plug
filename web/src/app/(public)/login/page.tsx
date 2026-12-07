@@ -69,9 +69,9 @@ function LoginForm() {
 
   if (mfa) {
     const emailForKey = creds.getValues("email");
-    const otpauth = mfa.secret ? `otpauth://totp/Campus%20Plug:${encodeURIComponent(emailForKey)}?secret=${mfa.secret}&issuer=Campus%20Plug` : null;
+    const otpauth = mfa.secret ? `otpauth://totp/Kampus%20Trade:${encodeURIComponent(emailForKey)}?secret=${mfa.secret}&issuer=Kampus%20Trade` : null;
     return (
-      <AuthCard title="Two-step sign-in" subtitle={mfa.secret ? "Admin accounts are protected with a code from an authenticator app. This is a one-time setup." : "Open your authenticator app and type the 6-digit code for Campus Plug."}>
+      <AuthCard title="Two-step sign-in" subtitle={mfa.secret ? "Admin accounts are protected with a code from an authenticator app. This is a one-time setup." : "Open your authenticator app and type the 6-digit code for Kampus Trade."}>
         <form onSubmit={code.handleSubmit(onCode)} className="space-y-5" noValidate>
           {mfa.secret && (
             <ol className="space-y-4 text-sm">
@@ -80,7 +80,7 @@ function LoginForm() {
                 <p className="text-muted">Google Authenticator, Microsoft Authenticator or Authy all work.</p>
               </li>
               <li>
-                <p className="font-semibold">2. Add Campus Plug to it</p>
+                <p className="font-semibold">2. Add Kampus Trade to it</p>
                 <p className="text-muted">Choose &ldquo;Enter a setup key&rdquo; and paste this key.</p>
                 <div className="mt-2 flex items-center gap-2 rounded-input border border-line bg-ground p-2">
                   <code className="min-w-0 flex-1 break-all px-1 font-mono text-sm" data-testid="mfa-secret">

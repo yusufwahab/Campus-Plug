@@ -2,7 +2,7 @@ import Link from "next/link";
 import { Logo } from "@/components/ui/Logo";
 
 const columns = [
-  { title: "Campus Plug", links: [["How it works", "/how-it-works"], ["Start selling", "/sell"], ["Help", "/help"], ["Contact", "/contact"]] },
+  { title: "Kampus Trade", links: [["How it works", "/how-it-works"], ["Start selling", "/sell"], ["Help", "/help"], ["Contact", "/contact"]] },
   { title: "Trust", links: [["Seller rules", "/seller-rules"], ["Banned items", "/banned-items"], ["Terms", "/terms"], ["Privacy", "/privacy"]] },
 ] as const;
 
@@ -29,7 +29,7 @@ export function Footer() {
           </nav>
         ))}
       </div>
-      <p className="mt-8 text-xs text-white/70">© {new Date().getFullYear()} Campus Plug</p>
+      <p className="mt-8 text-xs text-white/70">© {new Date().getFullYear()} Kampus Trade</p>
     </footer>
   );
 }

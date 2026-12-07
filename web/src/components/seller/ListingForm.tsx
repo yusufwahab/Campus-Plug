@@ -227,7 +227,7 @@ export function ListingForm({ existing }: { existing?: Detail }) {
           {payout.data ? (
             <dl className="mt-2 space-y-1">
               <div className="flex justify-between"><dt>Buyer pays</dt><dd className="font-semibold">{naira(payout.data.buyer_price_kobo)}</dd></div>
-              <div className="flex justify-between"><dt>Campus Plug commission ({payout.data.commission_bps / 100}%)</dt><dd>-{naira(payout.data.commission_kobo)}</dd></div>
+              <div className="flex justify-between"><dt>Kampus Trade commission ({payout.data.commission_bps / 100}%)</dt><dd>-{naira(payout.data.commission_kobo)}</dd></div>
               <div className="flex justify-between border-t border-line pt-1"><dt className="font-semibold">You receive</dt><dd className="font-heading text-lg font-bold">{naira(payout.data.seller_payout_kobo)}</dd></div>
             </dl>
           ) : (

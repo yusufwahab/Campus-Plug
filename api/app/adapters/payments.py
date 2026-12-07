@@ -197,7 +197,7 @@ class PaystackProvider:
                 "amount": amount_kobo,
                 "recipient": rec["recipient_code"],
                 "reference": reference,
-                "reason": "Campus Plug payout",
+                "reason": "Kampus Trade payout",
             },
         )
         return MoneyResult("success" if data.get("status") == "success" else "pending", str(data.get("transfer_code", "")))

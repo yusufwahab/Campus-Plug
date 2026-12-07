@@ -10,11 +10,11 @@ const installable = !isTeaserOn(process.env.TEASER_MODE);
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
-  title: { default: "Campus Plug - trusted products and services on your campus", template: "%s | Campus Plug" },
+  title: { default: "Kampus Trade - trusted products and services on your campus", template: "%s | Kampus Trade" },
   description: "Discover students selling food, fashion, gadgets and services at UNILAG. Chat, pay safely and review.",
-  applicationName: "Campus Plug",
-  ...(installable ? { manifest: "/manifest.webmanifest", appleWebApp: { capable: true, title: "Campus Plug", statusBarStyle: "default" as const } } : {}),
-  openGraph: { siteName: "Campus Plug", type: "website", locale: "en_NG" },
+  applicationName: "Kampus Trade",
+  ...(installable ? { manifest: "/manifest.webmanifest", appleWebApp: { capable: true, title: "Kampus Trade", statusBarStyle: "default" as const } } : {}),
+  openGraph: { siteName: "Kampus Trade", type: "website", locale: "en_NG" },
 };
 
 export const viewport: Viewport = { themeColor: "#163A2C", width: "device-width", initialScale: 1 };

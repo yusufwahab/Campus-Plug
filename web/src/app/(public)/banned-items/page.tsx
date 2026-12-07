@@ -6,12 +6,12 @@ import { serverApi } from "@/lib/server-api";
 import type { components } from "@/lib/api-schema";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = { title: "Banned items", description: "Items that may not be listed on Campus Plug." };
+export const metadata: Metadata = { title: "Banned items", description: "Items that may not be listed on Kampus Trade." };
 
 export default async function BannedItemsPage() {
   const items = await serverApi<components["schemas"]["BannedItemPublic"][]>("/banned-items");
   return (
-    <ProsePage title="Banned items" intro="You may not list these on Campus Plug. Listings that break this list are removed.">
+    <ProsePage title="Banned items" intro="You may not list these on Kampus Trade. Listings that break this list are removed.">
       {items.length ? (
         <ul className="space-y-2">
           {items.map((i) => (
