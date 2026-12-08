@@ -130,10 +130,44 @@ def make_admin(body: AdminInvite, admin: AdminUser, db: DB) -> TeamMember:
         raise HTTPException(404, "No account with that email.")
     if user.role in ADMIN_ROLES:
         raise HTTPException(409, "Already an Admin.")
+    if user.status != "active":
+        raise HTTPException(409, "That account is not active.")
+    if not user.password_hash:
+        # Admins sign in with a password and two-step sign-in; email-code sign-in is refused for them,
+        # so a quick account without a password would be locked out the moment it became an Admin.
+        raise HTTPException(409, "That account has no password yet. Ask them to set one in My account, Settings, then add them again.")
     log_admin_action(db, admin, "admin.granted", "user", user.id, reason=body.reason, before={"role": user.role}, after={"role": "admin"})
     user.role = "admin"
     db.commit()
     return TeamMember(id=user.id, email=user.email, full_name=user.full_name, role=user.role, permissions=[])
+
+
+class AdminRemoval(BaseModel):
+    reason: str
+
+
+@router.post("/team/admins/{user_id}/remove", response_model=TeamMember)
+def remove_admin(user_id: int, body: AdminRemoval, admin: AdminUser, db: DB) -> TeamMember:
+    """Takes Admin access away. The account stays; it goes back to seller if it has a shop, otherwise buyer.
+
+    Access ends at once: every request re-reads the role from the database, so their current session loses the admin console.
+    """
+    user = db.get(User, user_id)
+    if user is None or user.deleted_at is not None or user.role not in ADMIN_ROLES:
+        raise HTTPException(404, "That person is not an Admin.")
+    if user.id == admin.id:
+        raise HTTPException(422, "You cannot remove yourself. Ask another Admin to do it.")
+    others = db.scalar(
+        select(func.count()).select_from(User).where(User.role.in_(ADMIN_ROLES), User.deleted_at.is_(None), User.id != user.id)
+    )
+    if not others:
+        raise HTTPException(409, "There must always be at least one Admin.")
+    new_role = "seller" if db.scalar(select(Shop.id).where(Shop.user_id == user.id)) else "buyer"
+    log_admin_action(db, admin, "admin.removed", "user", user.id, reason=body.reason, before={"role": user.role}, after={"role": new_role})
+    user.role = new_role
+    db.commit()
+    perms = list(db.scalars(select(UserPermission.permission).where(UserPermission.user_id == user.id)))
+    return TeamMember(id=user.id, email=user.email, full_name=user.full_name, role=user.role, permissions=perms)
 
 
 def _safe(cell: Any) -> Any:

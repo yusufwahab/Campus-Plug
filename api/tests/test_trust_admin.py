@@ -2,7 +2,7 @@ import pytest
 from sqlalchemy import select
 
 from app.models.catalogue import Listing, Shop
-from app.models.identity import UserPermission
+from app.models.identity import User, UserPermission
 from app.models.system import ActivityLog, Setting
 from app.models.trust import UserWarning, Vouch
 from tests.test_marketplace import PNG, listing_body, start_shop
@@ -430,6 +430,43 @@ def test_banned_items_announcements_and_policies(client, h):
     )
     assert client.get(f"{API}/policies/terms").json()["body"].startswith("These are the final")
     assert client.put(f"{API}/admin/policies/other", json={"body": "x" * 30, "reason": "unknown policy"}, headers=admin).status_code == 404
+
+
+def test_account_without_a_password_cannot_be_made_admin(client, h, db):
+    """Admins cannot sign in with email codes, so a code-only account would be locked out after promotion."""
+    admin = admin_headers(client, h)
+    user = h.make_user("quick@example.com")
+    user.password_hash = None
+    db.commit()
+    res = client.post(f"{API}/admin/team/admins", json={"email": "quick@example.com", "reason": "Second admin"}, headers=admin)
+    assert res.status_code == 409
+    assert "password" in res.json()["detail"]
+    db.refresh(user)
+    assert user.role == "buyer"
+
+
+def test_admin_can_remove_another_admin_but_not_themselves_or_the_last(client, h, db):
+    admin = admin_headers(client, h)
+    boss = db.query(User).filter_by(email="boss@example.com").one()
+    second = h.make_user("second@example.com")
+    assert (
+        client.post(f"{API}/admin/team/admins", json={"email": "second@example.com", "reason": "Backup admin"}, headers=admin).status_code
+        == 201
+    )
+
+    # Nobody removes themselves.
+    res = client.post(f"{API}/admin/team/admins/{boss.id}/remove", json={"reason": "leaving"}, headers=admin)
+    assert res.status_code == 422
+
+    res = client.post(f"{API}/admin/team/admins/{second.id}/remove", json={"reason": "No longer on the team"}, headers=admin)
+    assert res.status_code == 200, res.text
+    assert res.json()["role"] == "buyer"
+    db.refresh(second)
+    assert second.role == "buyer"
+    assert db.query(ActivityLog).filter_by(action="admin.removed", target_id=second.id).count() == 1
+
+    # Not an Admin any more, so there is nothing to remove.
+    assert client.post(f"{API}/admin/team/admins/{second.id}/remove", json={"reason": "again"}, headers=admin).status_code == 404
 
 
 def test_team_and_second_admin_and_activity_log(client, h, db):

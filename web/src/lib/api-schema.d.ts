@@ -1390,6 +1390,28 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/team/admins/{user_id}/remove": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Remove Admin
+         * @description Takes Admin access away. The account stays; it goes back to seller if it has a shop, otherwise buyer.
+         *
+         *     Access ends at once: every request re-reads the role from the database, so their current session loses the admin console.
+         */
+        post: operations["remove_admin_api_v1_admin_team_admins__user_id__remove_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/exports/{kind}.csv": {
         parameters: {
             query?: never;
@@ -2903,6 +2925,11 @@ export interface components {
             expires_at?: string | null;
             /** Category Slugs */
             category_slugs?: string[];
+            /** Reason */
+            reason: string;
+        };
+        /** AdminRemoval */
+        AdminRemoval: {
             /** Reason */
             reason: string;
         };
@@ -8183,6 +8210,43 @@ export interface operations {
         responses: {
             /** @description Successful Response */
             201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TeamMember"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    remove_admin_api_v1_admin_team_admins__user_id__remove_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+            };
+            path: {
+                user_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AdminRemoval"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
                 headers: {
                     [name: string]: unknown;
                 };

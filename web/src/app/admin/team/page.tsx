@@ -11,12 +11,17 @@ import { Input } from "@/components/ui/Field";
 import type { components } from "@/lib/api-schema";
 import { useAction, useApiQuery } from "@/lib/hooks";
 import { api } from "@/lib/api";
+import { useMe } from "@/lib/auth";
 
 type Member = components["schemas"]["TeamMember"];
 type User = components["schemas"]["UserOut"];
 
 export default function AdminTeam() {
+  const me = useMe();
   const team = useApiQuery<Member[]>(["admin-team"], "/admin/team");
+  const [removing, setRemoving] = useState<Member | null>(null);
+  const isAdmin = (m: Member) => m.role === "admin" || m.role === "super_admin";
+  const adminCount = team.data?.filter(isAdmin).length ?? 0;
   const act = useAction([["admin-team"], ["admin-users"]]);
   const [inviteOpen, setInviteOpen] = useState(false);
   const [email, setEmail] = useState("");
@@ -53,7 +58,15 @@ export default function AdminTeam() {
           { key: "p", header: "Add-ons", render: (m) => (m.permissions.length ? m.permissions.map((p) => p.replace("_", " ")).join(", ") : "none") },
         ]}
         actions={(m) =>
-          m.role === "buyer" || m.role === "seller" ? (
+          isAdmin(m) ? (
+            m.id === me.data?.id ? (
+              <span className="text-xs text-muted">You</span>
+            ) : adminCount > 1 ? (
+              <Button variant="tertiary" onClick={() => setRemoving(m)}>
+                Remove Admin
+              </Button>
+            ) : null
+          ) : m.role === "buyer" || m.role === "seller" ? (
             <UserButtons user={{ id: m.id, email: m.email, full_name: m.full_name, role: m.role, permissions: m.permissions, status: "active", phone: null, email_verified: true, campus_id: null, location_id: null, interests: [], onboarded: true, mfa_enabled: false, notify_optional: true, has_password: true }} onAction={setAction} />
           ) : null
         }
@@ -68,13 +81,24 @@ export default function AdminTeam() {
       <ReasonModal
         open={inviteOpen}
         title="Add an Admin"
-        description="They must already have an account. They enrol two-step sign-in the next time they sign in."
+        description="They get the same full access as you, including adding other Admins. They must already have an account with a password. They set up two-step sign-in the next time they sign in."
         confirmLabel="Make Admin"
         onConfirm={(reason) => act("POST", "/admin/team/admins", { email, reason }, "Admin added").then(() => setEmail(""))}
         onClose={() => setInviteOpen(false)}
       >
         <Input label="Account email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} />
       </ReasonModal>
+      {removing && (
+        <ReasonModal
+          open
+          title={`Remove ${removing.full_name} as Admin?`}
+          description="They lose the admin console straight away. Their account stays: it goes back to a seller account if they have a shop, otherwise a buyer account. You can add them again later."
+          confirmLabel="Remove Admin"
+          destructive
+          onConfirm={(reason) => act("POST", `/admin/team/admins/${removing.id}/remove`, { reason }, "Admin removed").then(() => undefined)}
+          onClose={() => setRemoving(null)}
+        />
+      )}
       {copy && action && (
         <ReasonModal open title={copy.title} description={copy.description} confirmLabel={copy.confirm} destructive={copy.destructive} onConfirm={(reason) => runUserAction(act, action, reason)} onClose={() => setAction(null)} />
       )}

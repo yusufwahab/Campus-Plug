@@ -5599,6 +5599,75 @@
         }
       }
     },
+    "/api/v1/admin/team/admins/{user_id}/remove": {
+      "post": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "Remove Admin",
+        "description": "Takes Admin access away. The account stays; it goes back to seller if it has a shop, otherwise buyer.\n\nAccess ends at once: every request re-reads the role from the database, so their current session loses the admin console.",
+        "operationId": "remove_admin_api_v1_admin_team_admins__user_id__remove_post",
+        "parameters": [
+          {
+            "name": "user_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "User Id"
+            }
+          },
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AdminRemoval"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TeamMember"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/admin/exports/{kind}.csv": {
       "get": {
         "tags": [
@@ -11209,6 +11278,19 @@
           "reason"
         ],
         "title": "AdminPromoIn"
+      },
+      "AdminRemoval": {
+        "properties": {
+          "reason": {
+            "type": "string",
+            "title": "Reason"
+          }
+        },
+        "type": "object",
+        "required": [
+          "reason"
+        ],
+        "title": "AdminRemoval"
       },
       "AnnouncementIn": {
         "properties": {
