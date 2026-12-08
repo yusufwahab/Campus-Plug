@@ -8,6 +8,7 @@ import { ProsePage } from "@/components/layout/Prose";
 import { Button } from "@/components/ui/Button";
 import { Input, Select, Textarea } from "@/components/ui/Field";
 import { ApiError, api } from "@/lib/api";
+import { SUPPORT_EMAIL } from "@/lib/contact";
 
 const schema = z.object({
   name: z.string().min(2, "Enter your name"),
@@ -35,6 +36,13 @@ export default function ContactPage() {
 
   return (
     <ProsePage title="Contact us" intro="Tell us what happened and we will reply by email.">
+      <p className="text-sm">
+        Prefer email? Write to{" "}
+        <a href={`mailto:${SUPPORT_EMAIL}`} className="font-semibold underline">
+          {SUPPORT_EMAIL}
+        </a>
+        .
+      </p>
       {sent ? (
         <p role="status" className="rounded-card bg-verified-bg p-5 font-semibold text-verified-fg">
           Thanks, your message is with our team. We reply by email.

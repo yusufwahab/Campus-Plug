@@ -26,6 +26,20 @@ UNILAG_LOCATIONS = [
     ("Off Campus", "area"),
 ]
 
+# Faculties on the main Akoka campus, plus the College of Medicine at Idi-Araba. Admins can rename, add or hide them.
+UNILAG_FACULTIES = [
+    "Faculty of Arts",
+    "Faculty of Education",
+    "Faculty of Engineering",
+    "Faculty of Environmental Sciences",
+    "Faculty of Law",
+    "Faculty of Management Sciences",
+    "Faculty of Pharmacy",
+    "Faculty of Science",
+    "Faculty of Social Sciences",
+    "College of Medicine (Idi-Araba)",
+]
+
 CATEGORIES = [
     ("food", "Food", "peach"),
     ("fashion", "Fashion", "lilac"),
@@ -47,6 +61,8 @@ def seed_reference(db: Session) -> None:
         db.flush()
         for name, kind in UNILAG_LOCATIONS:
             db.add(Location(campus_id=campus.id, name=name, kind=kind))
+        for name in UNILAG_FACULTIES:
+            db.add(Location(campus_id=campus.id, name=name, kind="faculty"))
     if db.scalar(select(Category.id).limit(1)) is None:
         for position, (slug, name, tint) in enumerate(CATEGORIES):
             db.add(Category(slug=slug, name=name, tint=tint, position=position))

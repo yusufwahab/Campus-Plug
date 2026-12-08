@@ -8,6 +8,7 @@ import { ListingGrid } from "@/components/listing/ListingCard";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { Input, Select } from "@/components/ui/Field";
+import { LocationOptions } from "@/components/ui/LocationOptions";
 import { Modal } from "@/components/ui/Modal";
 import { CardGridSkeleton } from "@/components/ui/Skeleton";
 import { EmptyState, ErrorState } from "@/components/ui/States";
@@ -55,13 +56,9 @@ function Filters({ params, onApply, categories, locations }: { params: URLSearch
           </option>
         ))}
       </Select>
-      <Select label="Hall or area" value={get("location_id")} onChange={(e) => set("location_id", e.target.value)}>
+      <Select label="Hall, faculty or area" value={get("location_id")} onChange={(e) => set("location_id", e.target.value)}>
         <option value="">Anywhere on campus</option>
-        {locations.map((l) => (
-          <option key={l.id} value={l.id}>
-            {l.name}
-          </option>
-        ))}
+        <LocationOptions items={locations} />
       </Select>
       <div className="grid grid-cols-2 gap-2">
         <Input label="Min price (₦)" inputMode="numeric" value={priceNaira("min_price")} onChange={(e) => setPrice("min_price", e.target.value.replace(/\D/g, ""))} />

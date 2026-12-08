@@ -13534,7 +13534,7 @@
           },
           "kind": {
             "type": "string",
-            "pattern": "^(hall|area)$",
+            "pattern": "^(hall|faculty|area)$",
             "title": "Kind"
           },
           "enabled": {
@@ -13929,6 +13929,17 @@
               }
             ],
             "title": "Location Id"
+          },
+          "faculty_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Faculty Id"
           },
           "interests": {
             "items": {
@@ -16949,6 +16960,17 @@
               }
             ],
             "title": "Location Id"
+          },
+          "faculty_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Faculty Id"
           },
           "interests": {
             "items": {

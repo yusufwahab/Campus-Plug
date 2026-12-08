@@ -236,7 +236,12 @@ def onboarding(body: OnboardingIn, user: CurrentUser, db: DB) -> UserOut:
         location = db.get(Location, body.location_id)
         if location is None or location.campus_id != campus.id:
             raise HTTPException(422, "That location does not belong to the campus.")
+    if body.faculty_id is not None:
+        faculty = db.get(Location, body.faculty_id)
+        if faculty is None or faculty.campus_id != campus.id or faculty.kind != "faculty":
+            raise HTTPException(422, "Choose a faculty from the list.")
     user.campus_id, user.location_id, user.interests, user.onboarded = campus.id, body.location_id, body.interests, True
+    user.faculty_id = body.faculty_id
     db.commit()
     return user_out(db, user)
 

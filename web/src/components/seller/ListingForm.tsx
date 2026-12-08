@@ -12,6 +12,7 @@ import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { Input, Select, Textarea } from "@/components/ui/Field";
+import { LocationOptions } from "@/components/ui/LocationOptions";
 import { Modal } from "@/components/ui/Modal";
 import { useToast } from "@/components/ui/Toast";
 import { ApiError, api } from "@/lib/api";
@@ -202,14 +203,10 @@ export function ListingForm({ existing }: { existing?: Detail }) {
             </option>
           ))}
         </Select>
-        <Textarea label="Description" hint="Describe it clearly. Never include exact room numbers: use the hall or area." error={errors.description?.message} {...form.register("description")} />
-        <Select label="Hall or area" hint="Buyers see this, never your room." {...form.register("location_id")}>
+        <Textarea label="Description" hint="Describe it clearly. Never include exact room numbers: use the hall, faculty or area." error={errors.description?.message} {...form.register("description")} />
+        <Select label="Hall, faculty or area" hint="Buyers see this, never your room." {...form.register("location_id")}>
           <option value="">Use my shop location</option>
-          {places.map((l) => (
-            <option key={l.id} value={l.id}>
-              {l.name}
-            </option>
-          ))}
+          <LocationOptions items={places} />
         </Select>
       </Card>
 

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Logo } from "@/components/ui/Logo";
+import { SUPPORT_EMAIL } from "@/lib/contact";
 
 const columns = [
   { title: "Kampus Trade", links: [["How it works", "/how-it-works"], ["Start selling", "/sell"], ["Help", "/help"], ["Contact", "/contact"]] },
@@ -13,6 +14,9 @@ export function Footer() {
         <div>
           <Logo />
           <p className="mt-3 max-w-xs text-sm text-white/80">Trusted products and services on your campus. Launching at UNILAG.</p>
+          <a href={`mailto:${SUPPORT_EMAIL}`} className="mt-2 inline-flex min-h-11 items-center text-sm font-semibold text-lime hover:underline">
+            {SUPPORT_EMAIL}
+          </a>
         </div>
         {columns.map((c) => (
           <nav key={c.title} aria-label={c.title}>

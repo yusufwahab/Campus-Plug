@@ -6,6 +6,7 @@ import { Suspense, useState } from "react";
 import { AuthCard, FormError } from "@/components/auth/AuthCard";
 import { Button } from "@/components/ui/Button";
 import { Select } from "@/components/ui/Field";
+import { LocationOptions } from "@/components/ui/LocationOptions";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { ErrorState } from "@/components/ui/States";
 import { ApiError, api } from "@/lib/api";
@@ -13,7 +14,7 @@ import { RequireAuth } from "@/lib/auth";
 import { safeNext } from "@/lib/safe-next";
 
 type Campus = { id: number; name: string };
-type Location = { id: number; name: string; campus_id: number };
+type Location = { id: number; name: string; campus_id: number; kind: string };
 type Category = { id: number; slug: string; name: string; tint: string };
 
 const tintClass: Record<string, string> = { peach: "bg-peach", lilac: "bg-lilac", sky: "bg-sky", butter: "bg-butter", mint: "bg-mint" };
@@ -27,6 +28,7 @@ function Onboarding() {
   const categories = useQuery({ queryKey: ["categories"], queryFn: () => api<Category[]>("/categories") });
   const [campusId, setCampusId] = useState<number | null>(null);
   const [locationId, setLocationId] = useState<number | null>(null);
+  const [facultyId, setFacultyId] = useState<number | null>(null);
   const [interests, setInterests] = useState<string[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
@@ -34,13 +36,15 @@ function Onboarding() {
   const failed = campuses.isError || locations.isError || categories.isError;
   const loading = campuses.isPending || locations.isPending || categories.isPending;
   const campus = campusId ?? campuses.data?.[0]?.id ?? null;
+  const places = locations.data?.filter((l) => l.campus_id === campus) ?? [];
+  const faculties = places.filter((l) => l.kind === "faculty");
 
   async function save() {
     if (!campus) return;
     setSaving(true);
     setError(null);
     try {
-      await api("/me/onboarding", { method: "POST", body: { campus_id: campus, location_id: locationId, interests } });
+      await api("/me/onboarding", { method: "POST", body: { campus_id: campus, location_id: locationId, faculty_id: facultyId, interests } });
       await client.invalidateQueries({ queryKey: ["me"] });
       router.push(next);
     } catch (e) {
@@ -62,23 +66,27 @@ function Onboarding() {
       )}
       {campuses.data && locations.data && categories.data && (
         <div className="space-y-5">
-          <Select label="Campus" value={campus ?? ""} onChange={(e) => { setCampusId(Number(e.target.value)); setLocationId(null); }}>
+          <Select label="Campus" value={campus ?? ""} onChange={(e) => { setCampusId(Number(e.target.value)); setLocationId(null); setFacultyId(null); }}>
             {campuses.data.map((c) => (
               <option key={c.id} value={c.id}>
                 {c.name}
               </option>
             ))}
           </Select>
-          <Select label="Where are you?" value={locationId ?? ""} onChange={(e) => setLocationId(e.target.value ? Number(e.target.value) : null)} hint="A hall or general area. Never share your room number.">
+          <Select label="Where do you stay?" value={locationId ?? ""} onChange={(e) => setLocationId(e.target.value ? Number(e.target.value) : null)} hint="Your hall, or off campus. Never share your room number.">
             <option value="">Choose a hall or area</option>
-            {locations.data
-              .filter((l) => l.campus_id === campus)
-              .map((l) => (
-                <option key={l.id} value={l.id}>
-                  {l.name}
+            <LocationOptions items={places} kinds={["hall", "area"]} />
+          </Select>
+          {faculties.length > 0 && (
+            <Select label="Your faculty (optional)" value={facultyId ?? ""} onChange={(e) => setFacultyId(e.target.value ? Number(e.target.value) : null)} hint="So you can find sellers where you spend your day.">
+              <option value="">Choose your faculty</option>
+              {faculties.map((f) => (
+                <option key={f.id} value={f.id}>
+                  {f.name}
                 </option>
               ))}
-          </Select>
+            </Select>
+          )}
           <fieldset>
             <legend className="text-sm font-semibold">What are you into?</legend>
             <div className="mt-2 flex flex-wrap gap-2">

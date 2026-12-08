@@ -94,6 +94,7 @@ class UserOut(BaseModel):
     status: str
     campus_id: int | None
     location_id: int | None
+    faculty_id: int | None = None
     interests: list[str]
     onboarded: bool
     mfa_enabled: bool
@@ -110,6 +111,7 @@ class ProfileIn(BaseModel):
 class OnboardingIn(BaseModel):
     campus_id: int
     location_id: int | None = None
+    faculty_id: int | None = None
     interests: list[str] = Field(default_factory=list, max_length=8)
 
 

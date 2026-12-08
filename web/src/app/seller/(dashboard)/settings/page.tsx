@@ -9,6 +9,7 @@ import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { Input, Select, Textarea } from "@/components/ui/Field";
+import { LocationOptions } from "@/components/ui/LocationOptions";
 import { ConfirmModal } from "@/components/ui/Modal";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { ErrorState } from "@/components/ui/States";
@@ -66,9 +67,9 @@ export default function SellerSettings() {
         <form className="mt-3 space-y-3" noValidate onSubmit={shop.handleSubmit((v) => save({ name: v.name, bio: v.bio, ...(v.location_id ? { location_id: Number(v.location_id) } : {}) }, "Shop updated"))}>
           <Input label="Shop name" error={shop.formState.errors.name?.message} {...shop.register("name")} />
           <Textarea label="About your shop" {...shop.register("bio")} />
-          <Select label="Hall or area" hint={s.location_name ? `Currently ${s.location_name}` : undefined} {...shop.register("location_id")}>
+          <Select label="Hall, faculty or area" hint={s.location_name ? `Currently ${s.location_name}` : undefined} {...shop.register("location_id")}>
             <option value="">Keep current</option>
-            {locations.data?.map((l) => <option key={l.id} value={l.id}>{l.name}</option>)}
+            <LocationOptions items={locations.data ?? []} />
           </Select>
           <Button type="submit" variant="secondary" loading={shop.formState.isSubmitting}>Save shop</Button>
         </form>

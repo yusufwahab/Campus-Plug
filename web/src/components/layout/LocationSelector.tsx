@@ -7,10 +7,11 @@ import { Button } from "@/components/ui/Button";
 import { Modal } from "@/components/ui/Modal";
 import { ErrorState } from "@/components/ui/States";
 import { Skeleton } from "@/components/ui/Skeleton";
+import { PLACE_GROUPS, placesOfKind } from "@/components/ui/LocationOptions";
 
 export type Place = { campusSlug: string; campusName: string; locationId: number | null; locationName: string };
 type Campus = { id: number; slug: string; name: string };
-type Location = { id: number; name: string; campus_id: number };
+type Location = { id: number; name: string; campus_id: number; kind: string };
 
 const KEY = "cp_place";
 const EVENT = "cp-place-change";
@@ -71,36 +72,43 @@ export function LocationSelector() {
         {campus && locations.data && (
           <div>
             <p className="mb-3 text-sm text-muted">{campus.name}</p>
-            <ul className="grid max-h-[50dvh] grid-cols-1 gap-2 overflow-y-auto md:grid-cols-2">
-              <li>
-                <Button
-                  variant="tertiary"
-                  className="w-full justify-start"
-                  onClick={() => {
-                    setPlace({ campusSlug: campus.slug, campusName: campus.name, locationId: null, locationName: "All of campus" });
-                    setOpen(false);
-                  }}
-                >
-                  All of campus
-                </Button>
-              </li>
-              {locations.data
-                .filter((l) => l.campus_id === campus.id)
-                .map((l) => (
-                  <li key={l.id}>
-                    <Button
-                      variant={place.locationId === l.id ? "primary" : "tertiary"}
-                      className="w-full justify-start"
-                      onClick={() => {
-                        setPlace({ campusSlug: campus.slug, campusName: campus.name, locationId: l.id, locationName: l.name });
-                        setOpen(false);
-                      }}
-                    >
-                      {l.name}
-                    </Button>
-                  </li>
-                ))}
-            </ul>
+            <div className="max-h-[55dvh] space-y-4 overflow-y-auto">
+              <Button
+                variant={place.locationId === null ? "primary" : "tertiary"}
+                className="w-full justify-start"
+                onClick={() => {
+                  setPlace({ campusSlug: campus.slug, campusName: campus.name, locationId: null, locationName: "All of campus" });
+                  setOpen(false);
+                }}
+              >
+                All of campus
+              </Button>
+              {PLACE_GROUPS.map((g) => {
+                const list = placesOfKind(locations.data.filter((l) => l.campus_id === campus.id), g.kind);
+                if (!list.length) return null;
+                return (
+                  <section key={g.kind} aria-label={g.label}>
+                    <h3 className="mb-2 text-xs font-bold uppercase tracking-wide text-muted">{g.label}</h3>
+                    <ul className="grid grid-cols-1 gap-2 md:grid-cols-2">
+                      {list.map((l) => (
+                        <li key={l.id}>
+                          <Button
+                            variant={place.locationId === l.id ? "primary" : "tertiary"}
+                            className="w-full justify-start"
+                            onClick={() => {
+                              setPlace({ campusSlug: campus.slug, campusName: campus.name, locationId: l.id, locationName: l.name });
+                              setOpen(false);
+                            }}
+                          >
+                            {l.name}
+                          </Button>
+                        </li>
+                      ))}
+                    </ul>
+                  </section>
+                );
+              })}
+            </div>
           </div>
         )}
       </Modal>

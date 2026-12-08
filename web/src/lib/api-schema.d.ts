@@ -3868,6 +3868,8 @@ export interface components {
             campus_id: number;
             /** Location Id */
             location_id?: number | null;
+            /** Faculty Id */
+            faculty_id?: number | null;
             /** Interests */
             interests?: string[];
         };
@@ -4910,6 +4912,8 @@ export interface components {
             campus_id: number | null;
             /** Location Id */
             location_id: number | null;
+            /** Faculty Id */
+            faculty_id?: number | null;
             /** Interests */
             interests: string[];
             /** Onboarded */

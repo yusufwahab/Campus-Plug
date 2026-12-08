@@ -11,7 +11,7 @@ logger = logging.getLogger("campusplug.email")
 
 
 class EmailSender(Protocol):
-    def send(self, to: str, subject: str, body: str, html: str | None = None) -> None: ...
+    def send(self, to: str, subject: str, body: str, html: str | None = None, reply_to: str | None = None) -> None: ...
 
 
 class LocalEmail:
@@ -20,7 +20,7 @@ class LocalEmail:
     outbox: list[tuple[str, str, str]] = []
     html_outbox: list[str] = []
 
-    def send(self, to: str, subject: str, body: str, html: str | None = None) -> None:
+    def send(self, to: str, subject: str, body: str, html: str | None = None, reply_to: str | None = None) -> None:
         self.outbox.append((to, subject, body))
         self.html_outbox.append(html or "")
         logger.info("local-email queued (not sent)")
@@ -34,10 +34,10 @@ class BrevoEmail:
 
     URL = "https://api.brevo.com/v3/smtp/email"
 
-    def __init__(self, api_key: str, sender_email: str, sender_name: str) -> None:
-        self.api_key, self.sender_email, self.sender_name = api_key, sender_email, sender_name
+    def __init__(self, api_key: str, sender_email: str, sender_name: str, reply_to: str | None = None) -> None:
+        self.api_key, self.sender_email, self.sender_name, self.reply_to = api_key, sender_email, sender_name, reply_to
 
-    def send(self, to: str, subject: str, body: str, html: str | None = None) -> None:
+    def send(self, to: str, subject: str, body: str, html: str | None = None, reply_to: str | None = None) -> None:
         payload = {
             "sender": {"email": self.sender_email, "name": self.sender_name},
             "to": [{"email": to}],
@@ -46,6 +46,9 @@ class BrevoEmail:
         }
         if html:
             payload["htmlContent"] = html
+        if reply_to or self.reply_to:
+            # Mail comes from a no-reply address; a reply reaches the support inbox, or the person named in reply_to.
+            payload["replyTo"] = {"email": reply_to or self.reply_to}
         try:
             res = httpx.post(self.URL, json=payload, headers={"api-key": self.api_key, "accept": "application/json"}, timeout=10.0)
         except httpx.HTTPError:
@@ -66,5 +69,5 @@ def _code(res: httpx.Response) -> str:
 def get_email() -> EmailSender:
     s = get_settings()
     if s.email_provider == "brevo" and s.brevo_api_key and s.email_from:
-        return BrevoEmail(s.brevo_api_key, s.email_from, s.email_from_name)
+        return BrevoEmail(s.brevo_api_key, s.email_from, s.email_from_name, reply_to=s.support_email or None)
     return LocalEmail()

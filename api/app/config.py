@@ -29,6 +29,7 @@ class Settings(BaseSettings):
     vapid_private_key: str = ""
     vapid_public_key: str = ""
     vapid_subject: str = "mailto:support@kampustrade.com"
+    support_email: str = "support@kampustrade.com"  # shown in emails and used as their reply-to address
     # Only the throw-away e2e API raises this; production keeps 1.
     rate_limit_multiplier: int = 1
 

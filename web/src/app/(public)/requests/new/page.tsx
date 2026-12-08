@@ -9,6 +9,7 @@ import { FormError } from "@/components/auth/AuthCard";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { Input, Select, Textarea } from "@/components/ui/Field";
+import { LocationOptions } from "@/components/ui/LocationOptions";
 import { useToast } from "@/components/ui/Toast";
 import { ApiError, api } from "@/lib/api";
 import type { components } from "@/lib/api-schema";
@@ -71,9 +72,9 @@ function NewRequest() {
             {categories.data?.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
           </Select>
           <Input label="Budget (₦, optional)" inputMode="decimal" error={errors.budget?.message} {...form.register("budget")} />
-          <Select label="Your hall or area" {...form.register("location_id")}>
+          <Select label="Your hall, faculty or area" {...form.register("location_id")}>
             <option value="">Anywhere on campus</option>
-            {locations.data?.map((l) => <option key={l.id} value={l.id}>{l.name}</option>)}
+            <LocationOptions items={locations.data ?? []} />
           </Select>
           <Input label="Needed by (optional)" type="datetime-local" {...form.register("deadline")} />
           <FormError message={error} />

@@ -10,6 +10,7 @@ import { AuthCard, FormError } from "@/components/auth/AuthCard";
 import { PublicShell } from "@/components/layout/PublicShell";
 import { Button } from "@/components/ui/Button";
 import { Input, Select, Textarea } from "@/components/ui/Field";
+import { LocationOptions } from "@/components/ui/LocationOptions";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { useToast } from "@/components/ui/Toast";
 import { ApiError, api } from "@/lib/api";
@@ -68,13 +69,9 @@ function StartShop() {
         <Input label="Shop name" error={errors.name?.message} {...form.register("name")} />
         <Textarea label="About your shop" hint="What do you sell? Where do you deliver?" error={errors.bio?.message} {...form.register("bio")} />
         {locations.isPending ? <Skeleton className="h-11" /> : (
-          <Select label="Your hall or area" hint="Never share your room number." {...form.register("location_id")}>
-            <option value="">Choose a hall or area</option>
-            {locations.data?.map((l) => (
-              <option key={l.id} value={l.id}>
-                {l.name}
-              </option>
-            ))}
+          <Select label="Where you sell from" hint="Your hall, faculty or area. Never share your room number." {...form.register("location_id")}>
+            <option value="">Choose a hall, faculty or area</option>
+            <LocationOptions items={locations.data ?? []} />
           </Select>
         )}
         <div>

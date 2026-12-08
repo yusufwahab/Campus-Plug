@@ -49,6 +49,7 @@ def _code_box(code: str) -> str:
 
 def _layout(title: str, preheader: str, inner: str) -> str:
     site = get_settings().web_url.rstrip("/")
+    support = get_settings().support_email
     return f"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="light"><meta name="supported-color-schemes" content="light"><title>{escape(title)}</title></head>
@@ -65,6 +66,7 @@ def _layout(title: str, preheader: str, inner: str) -> str:
 <tr><td style="padding:8px 28px 28px 28px;font-family:{FONT};font-size:12px;line-height:18px;color:{MUTED}">
 <div style="border-top:1px solid {LINE};padding-top:16px">You are receiving this because of activity on your Kampus Trade account.
 Kampus Trade will never ask you for your password or a payment by email.<br>
+Questions? Reply to this email or write to <a href="mailto:{escape(support)}" style="color:{FOREST};font-weight:600">{escape(support)}</a>.<br>
 <a href="{escape(site)}" style="color:{FOREST};font-weight:600">Open Kampus Trade</a></div></td></tr>
 </table></td></tr></table></body></html>"""
 
@@ -86,7 +88,9 @@ def code_email(code: str, minutes: int = 10) -> Message:
         + f'<p style="margin:12px 0 4px 0;font-size:14px;color:{MUTED}">The code expires in {minutes} minutes and works once.</p>'
         + f'<p style="margin:0 0 12px 0;font-size:14px;color:{MUTED}">Did not ask for this? You can ignore this email. Nobody can use your account without the code.</p>'
     )
-    text = f"Your Kampus Trade code is {code}. It expires in {minutes} minutes and works once. If you did not ask for it, ignore this email."
+    text = (
+        f"Your Kampus Trade code is {code}. It expires in {minutes} minutes and works once. If you did not ask for it, ignore this email."
+    )
     return Message(subject, text, _layout(subject, f"Your code is {code}. It expires in {minutes} minutes.", inner))
 
 

@@ -20,13 +20,13 @@ class Campus(Base):
 
 
 class Location(Base):
-    """A hall or general area on a campus. No maps and no room numbers."""
+    """A hall, faculty or general area on a campus. No maps and no room numbers."""
 
     __tablename__ = "locations"
     id: Mapped[int] = mapped_column(primary_key=True)
     campus_id: Mapped[int] = mapped_column(ForeignKey("campuses.id"), index=True)
     name: Mapped[str] = mapped_column(String(120))
-    kind: Mapped[str] = mapped_column(String(10), default="hall")  # hall | area
+    kind: Mapped[str] = mapped_column(String(10), default="hall")  # hall | faculty | area
     enabled: Mapped[bool] = mapped_column(Boolean, default=True)
 
 
@@ -42,7 +42,8 @@ class User(Base):
     role: Mapped[str] = mapped_column(String(12), default="buyer", index=True)
     status: Mapped[str] = mapped_column(String(12), default="active")  # active | suspended | banned
     campus_id: Mapped[int | None] = mapped_column(ForeignKey("campuses.id"))
-    location_id: Mapped[int | None] = mapped_column(ForeignKey("locations.id"))
+    location_id: Mapped[int | None] = mapped_column(ForeignKey("locations.id"))  # where they live or spend time: a hall or area
+    faculty_id: Mapped[int | None] = mapped_column(ForeignKey("locations.id"))  # where they study: a location of kind "faculty"
     interests: Mapped[Any] = mapped_column(JSON, default=list)
     onboarded: Mapped[bool] = mapped_column(Boolean, default=False)
     mfa_secret: Mapped[str | None] = mapped_column(String(64))
