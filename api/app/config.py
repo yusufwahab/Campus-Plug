@@ -28,7 +28,7 @@ class Settings(BaseSettings):
     access_token_minutes: int = 60 * 12
     vapid_private_key: str = ""
     vapid_public_key: str = ""
-    vapid_subject: str = "mailto:support@campusplug.example"
+    vapid_subject: str = "mailto:support@kampustrade.com"
     # Only the throw-away e2e API raises this; production keeps 1.
     rate_limit_multiplier: int = 1
 
