@@ -3923,8 +3923,15 @@ export interface components {
         OnboardingIn: {
             /** Campus Id */
             campus_id: number;
+            /** Stay Type */
+            stay_type?: ("hostel" | "off_campus") | null;
             /** Location Id */
             location_id?: number | null;
+            /**
+             * Location Other
+             * @default
+             */
+            location_other: string;
             /** Faculty Id */
             faculty_id?: number | null;
             /** Interests */
@@ -4973,6 +4980,13 @@ export interface components {
             location_id: number | null;
             /** Faculty Id */
             faculty_id?: number | null;
+            /** Stay Type */
+            stay_type?: string | null;
+            /**
+             * Location Other
+             * @default
+             */
+            location_other: string;
             /** Interests */
             interests: string[];
             /** Onboarded */

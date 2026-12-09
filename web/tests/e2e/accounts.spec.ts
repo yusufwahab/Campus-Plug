@@ -25,7 +25,9 @@ test("signup, email confirmation, onboarding and sign out", async ({ page }) => 
   await page.getByLabel("6-digit code").fill(code);
   await page.getByRole("button", { name: "Confirm" }).click();
   await expect(page.getByRole("heading", { name: "Set up your campus" })).toBeVisible();
-  await page.getByLabel("Where are you?").selectOption({ label: "Madam Tinubu Hall (MTH)" });
+  await page.getByRole("radio", { name: "In a hostel" }).click();
+  await page.getByLabel("Your hall").selectOption({ label: "Madam Tinubu Hall (MTH)" });
+  await page.getByLabel("Your faculty (optional)").selectOption({ label: "Faculty of Engineering" });
   await page.getByRole("button", { name: "Food" }).click();
   await page.getByRole("button", { name: "Finish" }).click();
   await expect(page).toHaveURL(/\/$/);

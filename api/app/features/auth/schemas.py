@@ -1,4 +1,5 @@
 import re
+from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, EmailStr, Field, field_validator
 
@@ -96,6 +97,8 @@ class UserOut(BaseModel):
     campus_id: int | None
     location_id: int | None
     faculty_id: int | None = None
+    stay_type: str | None = None
+    location_other: str = ""
     interests: list[str]
     onboarded: bool
     mfa_enabled: bool
@@ -111,7 +114,9 @@ class ProfileIn(BaseModel):
 
 class OnboardingIn(BaseModel):
     campus_id: int
-    location_id: int | None = None
+    stay_type: Literal["hostel", "off_campus"] | None = None  # in a hostel, or not
+    location_id: int | None = None  # the hall (hostel) or the neighbourhood (off campus), when it is in the list
+    location_other: str = Field(default="", max_length=120)  # typed when the hall or neighbourhood is not in the list
     faculty_id: int | None = None
     interests: list[str] = Field(default_factory=list, max_length=8)
 

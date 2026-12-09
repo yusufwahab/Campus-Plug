@@ -4,6 +4,7 @@ export type PlaceOption = { id: number; name: string; kind?: string };
 export const PLACE_GROUPS = [
   { kind: "hall", label: "Halls" },
   { kind: "faculty", label: "Faculties" },
+  { kind: "district", label: "Neighbourhoods (off campus)" },
   { kind: "area", label: "Other areas" },
 ] as const;
 
@@ -12,7 +13,7 @@ export function placesOfKind(items: PlaceOption[], kind: string) {
   return items.filter((l) => (l.kind ?? "hall") === kind);
 }
 
-/** `<option>`s for a place `<Select>`, grouped under Halls, Faculties and Other areas. Pass `kinds` to show only some groups. */
+/** `<option>`s for a place `<Select>`, grouped under Halls, Faculties, Neighbourhoods and Other areas. Pass `kinds` to show only some groups. */
 export function LocationOptions({ items, kinds }: { items: PlaceOption[]; kinds?: string[] }) {
   return (
     <>

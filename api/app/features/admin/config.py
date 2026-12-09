@@ -160,7 +160,7 @@ class CampusAdmin(BaseModel):
 class LocationIn(BaseModel):
     campus_id: int
     name: str = Field(min_length=2, max_length=120)
-    kind: str = Field(pattern=r"^(hall|faculty|area)$")
+    kind: str = Field(pattern=r"^(hall|faculty|district|area)$")
     enabled: bool = True
     reason: str = Field(min_length=3)
 

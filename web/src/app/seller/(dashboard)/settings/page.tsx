@@ -2,14 +2,14 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import { z } from "zod";
 import { FormError } from "@/components/auth/AuthCard";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
-import { Input, Select, Textarea } from "@/components/ui/Field";
-import { LocationOptions } from "@/components/ui/LocationOptions";
+import { Input, Textarea } from "@/components/ui/Field";
+import { PlaceSelect } from "@/components/ui/PlaceSelect";
 import { ConfirmModal } from "@/components/ui/Modal";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { ErrorState } from "@/components/ui/States";
@@ -36,6 +36,7 @@ export default function SellerSettings() {
   const [error, setError] = useState<string | null>(null);
 
   const shop = useForm<z.infer<typeof shopSchema>>({ resolver: zodResolver(shopSchema), defaultValues: { name: "", bio: "", location_id: "" } });
+  const locationId = useWatch({ control: shop.control, name: "location_id" });
   const payout = useForm<z.infer<typeof payoutSchema>>({ resolver: zodResolver(payoutSchema), defaultValues: { payout_bank: "", payout_account_number: "", payout_account_name: "" } });
 
   useEffect(() => {
@@ -67,10 +68,14 @@ export default function SellerSettings() {
         <form className="mt-3 space-y-3" noValidate onSubmit={shop.handleSubmit((v) => save({ name: v.name, bio: v.bio, ...(v.location_id ? { location_id: Number(v.location_id) } : {}) }, "Shop updated"))}>
           <Input label="Shop name" error={shop.formState.errors.name?.message} {...shop.register("name")} />
           <Textarea label="About your shop" {...shop.register("bio")} />
-          <Select label="Hall, faculty or area" hint={s.location_name ? `Currently ${s.location_name}` : undefined} {...shop.register("location_id")}>
-            <option value="">Keep current</option>
-            <LocationOptions items={locations.data ?? []} />
-          </Select>
+          <PlaceSelect
+            label="Where you sell from"
+            hint={s.location_name ? `Currently ${s.location_name}` : undefined}
+            items={locations.data ?? []}
+            value={locationId}
+            onChange={(v) => shop.setValue("location_id", v, { shouldDirty: true })}
+            emptyLabel="Keep current"
+          />
           <Button type="submit" variant="secondary" loading={shop.formState.isSubmitting}>Save shop</Button>
         </form>
       </Card>

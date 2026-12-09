@@ -40,6 +40,21 @@ UNILAG_FACULTIES = [
     "College of Medicine (Idi-Araba)",
 ]
 
+# Where students who do not live in a hostel stay: neighbourhoods close to the campus. kind "district" (the column is 10 characters).
+UNILAG_NEIGHBOURHOODS = [
+    "Akoka",
+    "Abule-Oja",
+    "Iwaya",
+    "Onike",
+    "Yaba",
+    "Bariga",
+    "Shomolu",
+    "Makoko",
+    "Ebute-Metta",
+    "Jibowu",
+    "Surulere",
+]
+
 CATEGORIES = [
     ("food", "Food", "peach"),
     ("fashion", "Fashion", "lilac"),
@@ -63,6 +78,8 @@ def seed_reference(db: Session) -> None:
             db.add(Location(campus_id=campus.id, name=name, kind=kind))
         for name in UNILAG_FACULTIES:
             db.add(Location(campus_id=campus.id, name=name, kind="faculty"))
+        for name in UNILAG_NEIGHBOURHOODS:
+            db.add(Location(campus_id=campus.id, name=name, kind="district"))
     if db.scalar(select(Category.id).limit(1)) is None:
         for position, (slug, name, tint) in enumerate(CATEGORIES):
             db.add(Category(slug=slug, name=name, tint=tint, position=position))

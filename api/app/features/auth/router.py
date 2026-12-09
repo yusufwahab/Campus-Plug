@@ -27,6 +27,7 @@ from app.features.auth.schemas import (
     TokenOut,
     UserOut,
 )
+from app.features.catalogue.schemas import contains_room_number
 from app.models.commerce import Order
 from app.models.identity import ADMIN_ROLES, Campus, EmailCode, Location, User, UserPermission
 from app.models.social import Conversation, Message, Notification
@@ -237,16 +238,27 @@ def onboarding(body: OnboardingIn, user: CurrentUser, db: DB) -> UserOut:
     campus = db.get(Campus, body.campus_id)
     if campus is None or not campus.enabled:
         raise HTTPException(422, "That campus is not available yet.")
+    other = " ".join(body.location_other.split())
     if body.location_id is not None:
         location = db.get(Location, body.location_id)
         if location is None or location.campus_id != campus.id:
             raise HTTPException(422, "That location does not belong to the campus.")
+        wanted = {"hostel": "hall", "off_campus": "district"}.get(body.stay_type or "")
+        if wanted and location.kind != wanted:
+            raise HTTPException(422, "Choose a hall from the list." if wanted == "hall" else "Choose a neighbourhood from the list.")
+        other = ""  # a listed place wins over typed text
+    elif body.stay_type and len(other) < 2:
+        raise HTTPException(422, "Choose where you stay, or type it in.")
+    if other and contains_room_number(other):
+        raise HTTPException(422, "Do not include a room number. Name the hall or neighbourhood only.")
     if body.faculty_id is not None:
         faculty = db.get(Location, body.faculty_id)
         if faculty is None or faculty.campus_id != campus.id or faculty.kind != "faculty":
             raise HTTPException(422, "Choose a faculty from the list.")
     user.campus_id, user.location_id, user.interests, user.onboarded = campus.id, body.location_id, body.interests, True
     user.faculty_id = body.faculty_id
+    user.stay_type = body.stay_type
+    user.location_other = other
     db.commit()
     return user_out(db, user)
 

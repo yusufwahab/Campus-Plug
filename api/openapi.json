@@ -13689,7 +13689,7 @@
           },
           "kind": {
             "type": "string",
-            "pattern": "^(hall|faculty|area)$",
+            "pattern": "^(hall|faculty|district|area)$",
             "title": "Kind"
           },
           "enabled": {
@@ -14074,6 +14074,21 @@
             "type": "integer",
             "title": "Campus Id"
           },
+          "stay_type": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "hostel",
+                  "off_campus"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Stay Type"
+          },
           "location_id": {
             "anyOf": [
               {
@@ -14084,6 +14099,12 @@
               }
             ],
             "title": "Location Id"
+          },
+          "location_other": {
+            "type": "string",
+            "maxLength": 120,
+            "title": "Location Other",
+            "default": ""
           },
           "faculty_id": {
             "anyOf": [
@@ -17137,6 +17158,22 @@
               }
             ],
             "title": "Faculty Id"
+          },
+          "stay_type": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Stay Type"
+          },
+          "location_other": {
+            "type": "string",
+            "title": "Location Other",
+            "default": ""
           },
           "interests": {
             "items": {

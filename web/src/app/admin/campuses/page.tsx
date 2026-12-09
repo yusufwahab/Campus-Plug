@@ -91,6 +91,7 @@ export default function AdminCampuses() {
           <Select label="Type" value={lf.kind} onChange={(e) => setLf({ ...lf, kind: e.target.value })}>
             <option value="hall">Hall</option>
             <option value="faculty">Faculty</option>
+            <option value="district">Neighbourhood (off campus)</option>
             <option value="area">General area</option>
           </Select>
           <label className="flex min-h-11 items-center gap-3 text-sm font-semibold"><input type="checkbox" className="size-5 accent-forest" checked={lf.enabled} onChange={(e) => setLf({ ...lf, enabled: e.target.checked })} /> Shown to users</label>

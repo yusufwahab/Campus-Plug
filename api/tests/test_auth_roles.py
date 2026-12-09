@@ -93,12 +93,49 @@ def test_onboarding_validates_campus_and_location(client, db):
     campuses = client.get(f"{API}/campuses").json()
     assert [c["slug"] for c in campuses] == ["unilag"]
     locs = client.get(f"{API}/locations").json()
-    assert len(locs) == 17 and locs[0]["name"] == "Madam Tinubu Hall (MTH)"
+    kinds = {k: [x for x in locs if x["kind"] == k] for k in ("hall", "faculty", "district", "area")}
+    assert len(kinds["hall"]) == 15 and kinds["hall"][0]["name"] == "Madam Tinubu Hall (MTH)"
+    assert len(kinds["faculty"]) == 10 and len(kinds["district"]) == 11 and len(kinds["area"]) == 2
     ok = client.post(
         f"{API}/me/onboarding", json={"campus_id": campuses[0]["id"], "location_id": locs[0]["id"], "interests": ["food"]}, headers=headers
     )
     assert ok.status_code == 200 and ok.json()["onboarded"] is True
     assert client.post(f"{API}/me/onboarding", json={"campus_id": 999}, headers=headers).status_code == 422
+
+
+def test_onboarding_hostel_off_campus_faculty_and_typed_other(client, db):
+    headers = {"Authorization": f"Bearer {signup(client).json()['token']}"}
+    campus = client.get(f"{API}/campuses").json()[0]["id"]
+    locs = client.get(f"{API}/locations").json()
+    hall = next(x for x in locs if x["kind"] == "hall")
+    district = next(x for x in locs if x["kind"] == "district")
+    faculty = next(x for x in locs if x["kind"] == "faculty")
+
+    def post(**body):
+        return client.post(f"{API}/me/onboarding", json={"campus_id": campus, **body}, headers=headers)
+
+    # In a hostel: a hall from the list, plus a faculty.
+    res = post(stay_type="hostel", location_id=hall["id"], faculty_id=faculty["id"])
+    assert res.status_code == 200
+    assert res.json()["stay_type"] == "hostel" and res.json()["location_id"] == hall["id"] and res.json()["faculty_id"] == faculty["id"]
+    # A neighbourhood is not a hall, and a hall is not a neighbourhood.
+    assert post(stay_type="hostel", location_id=district["id"]).status_code == 422
+    assert post(stay_type="off_campus", location_id=hall["id"]).status_code == 422
+    # A faculty must be a faculty.
+    assert post(stay_type="hostel", location_id=hall["id"], faculty_id=hall["id"]).status_code == 422
+
+    # Not in a hostel: a listed neighbourhood.
+    res = post(stay_type="off_campus", location_id=district["id"])
+    assert res.status_code == 200 and res.json()["stay_type"] == "off_campus" and res.json()["location_other"] == ""
+
+    # Not listed: they type it. Nothing at all is not enough, and a room number is refused.
+    res = post(stay_type="off_campus", location_other="  Ojuelegba   Road ")
+    assert res.status_code == 200 and res.json()["location_other"] == "Ojuelegba Road" and res.json()["location_id"] is None
+    assert post(stay_type="hostel").status_code == 422
+    assert post(stay_type="hostel", location_other="Room 204 Fagunwa").status_code == 422
+    # A listed place wins over typed text.
+    res = post(stay_type="hostel", location_id=hall["id"], location_other="Somewhere else")
+    assert res.json()["location_other"] == ""
 
 
 def test_all_categories_seeded(client):

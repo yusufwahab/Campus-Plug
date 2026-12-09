@@ -4,13 +4,13 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import { z } from "zod";
 import { AuthCard, FormError } from "@/components/auth/AuthCard";
 import { PublicShell } from "@/components/layout/PublicShell";
 import { Button } from "@/components/ui/Button";
-import { Input, Select, Textarea } from "@/components/ui/Field";
-import { LocationOptions } from "@/components/ui/LocationOptions";
+import { Input, Textarea } from "@/components/ui/Field";
+import { PlaceSelect } from "@/components/ui/PlaceSelect";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { useToast } from "@/components/ui/Toast";
 import { ApiError, api } from "@/lib/api";
@@ -34,6 +34,7 @@ function StartShop() {
   const [error, setError] = useState<string | null>(null);
   const locations = useQuery({ queryKey: ["locations"], queryFn: () => api<Location[]>("/locations") });
   const form = useForm<Values>({ resolver: zodResolver(schema), defaultValues: { name: "", bio: "", location_id: "" } });
+  const locationId = useWatch({ control: form.control, name: "location_id" });
   const errors = form.formState.errors;
 
   if (me.data?.role === "seller") {
@@ -69,10 +70,14 @@ function StartShop() {
         <Input label="Shop name" error={errors.name?.message} {...form.register("name")} />
         <Textarea label="About your shop" hint="What do you sell? Where do you deliver?" error={errors.bio?.message} {...form.register("bio")} />
         {locations.isPending ? <Skeleton className="h-11" /> : (
-          <Select label="Where you sell from" hint="Your hall, faculty or area. Never share your room number." {...form.register("location_id")}>
-            <option value="">Choose a hall, faculty or area</option>
-            <LocationOptions items={locations.data ?? []} />
-          </Select>
+          <PlaceSelect
+            label="Where you sell from"
+            hint="Never share your room number."
+            items={locations.data ?? []}
+            value={locationId}
+            onChange={(v) => form.setValue("location_id", v, { shouldDirty: true })}
+            emptyLabel="Choose one"
+          />
         )}
         <div>
           <label className="flex min-h-11 items-start gap-3 text-sm">

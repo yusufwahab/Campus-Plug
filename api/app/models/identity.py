@@ -26,7 +26,7 @@ class Location(Base):
     id: Mapped[int] = mapped_column(primary_key=True)
     campus_id: Mapped[int] = mapped_column(ForeignKey("campuses.id"), index=True)
     name: Mapped[str] = mapped_column(String(120))
-    kind: Mapped[str] = mapped_column(String(10), default="hall")  # hall | faculty | area
+    kind: Mapped[str] = mapped_column(String(10), default="hall")  # hall | faculty | district (a neighbourhood off campus) | area
     enabled: Mapped[bool] = mapped_column(Boolean, default=True)
 
 
@@ -44,6 +44,8 @@ class User(Base):
     campus_id: Mapped[int | None] = mapped_column(ForeignKey("campuses.id"))
     location_id: Mapped[int | None] = mapped_column(ForeignKey("locations.id"))  # where they live or spend time: a hall or area
     faculty_id: Mapped[int | None] = mapped_column(ForeignKey("locations.id"))  # where they study: a location of kind "faculty"
+    stay_type: Mapped[str | None] = mapped_column(String(12))  # "hostel" or "off_campus"; set during onboarding
+    location_other: Mapped[str] = mapped_column(String(120), default="")  # the hall or neighbourhood they typed when theirs was not listed
     interests: Mapped[Any] = mapped_column(JSON, default=list)
     onboarded: Mapped[bool] = mapped_column(Boolean, default=False)
     mfa_secret: Mapped[str | None] = mapped_column(String(64))

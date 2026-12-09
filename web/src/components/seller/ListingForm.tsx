@@ -12,7 +12,7 @@ import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { Input, Select, Textarea } from "@/components/ui/Field";
-import { LocationOptions } from "@/components/ui/LocationOptions";
+import { PlaceSelect } from "@/components/ui/PlaceSelect";
 import { Modal } from "@/components/ui/Modal";
 import { useToast } from "@/components/ui/Toast";
 import { ApiError, api } from "@/lib/api";
@@ -99,6 +99,7 @@ export function ListingForm({ existing }: { existing?: Detail }) {
   const categories = useQuery({ queryKey: ["categories"], queryFn: () => api<Category[]>("/categories") });
   const locations = useQuery({ queryKey: ["locations"], queryFn: () => api<Location[]>("/locations") });
   const form = useForm<Values>({ resolver: zodResolver(schema), defaultValues: existing ? toValues(existing) : defaults });
+  const locationId = useWatch({ control: form.control, name: "location_id" });
   const variants = useFieldArray({ control: form.control, name: "variants" });
   const packages = useFieldArray({ control: form.control, name: "packages" });
   const errors = form.formState.errors;
@@ -204,10 +205,14 @@ export function ListingForm({ existing }: { existing?: Detail }) {
           ))}
         </Select>
         <Textarea label="Description" hint="Describe it clearly. Never include exact room numbers: use the hall, faculty or area." error={errors.description?.message} {...form.register("description")} />
-        <Select label="Hall, faculty or area" hint="Buyers see this, never your room." {...form.register("location_id")}>
-          <option value="">Use my shop location</option>
-          <LocationOptions items={places} />
-        </Select>
+        <PlaceSelect
+          label="Where it is"
+          hint="Buyers see this, never your room."
+          items={places}
+          value={locationId}
+          onChange={(v) => form.setValue("location_id", v, { shouldDirty: true })}
+          emptyLabel="Use my shop location"
+        />
       </Card>
 
       <Card className="space-y-4">
