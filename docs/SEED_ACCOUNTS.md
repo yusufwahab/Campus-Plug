@@ -5,7 +5,7 @@ All fake accounts use `@example.com` addresses and the shared password `Passw0rd
 
 | Email | Role | Notes |
 |-------|------|-------|
-| admin1@example.com | admin | Two-step sign-in. TOTP secret `JBSWY3DPEHPK3PXP` (add it to any authenticator app, or use the `totp()` helper in `web/tests/e2e/helpers.ts`). |
+| admin1@example.com | admin | Two-step sign-in: after the password, a 6-digit code is emailed. With `EXPOSE_DEV_CODES=true` (local and tests only) the code is shown on the sign-in page. |
 | admin2@example.com | admin | Same secret. A second admin so two-person checks can be tried. |
 | verifier@example.com | buyer + verifier permission | Can review identity submissions, cannot verify themself. |
 | rep@example.com | buyer + hall rep permission | Can onboard sellers and vouch for them. |

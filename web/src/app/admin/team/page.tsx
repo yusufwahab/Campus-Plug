@@ -43,7 +43,7 @@ export default function AdminTeam() {
       <PageHeader title="Team">
         <Button onClick={() => setInviteOpen(true)}>Add an Admin</Button>
       </PageHeader>
-      <p className="mb-4 text-sm text-muted">Admins have full access and must use two-step sign-in. Verifiers and Hall Reps are limited add-ons on normal accounts.</p>
+      <p className="mb-4 text-sm text-muted">Admins have full access. They sign in with their password, then a 6-digit code sent to their email. Verifiers and Hall Reps are limited add-ons on normal accounts.</p>
       <DataTable
         label="Team"
         rows={team.data}
@@ -81,7 +81,7 @@ export default function AdminTeam() {
       <ReasonModal
         open={inviteOpen}
         title="Add an Admin"
-        description="They get the same full access as you, including adding other Admins. They must already have an account with a password. They set up two-step sign-in the next time they sign in."
+        description="They get the same full access as you, including adding other Admins. They must already have an account with a password. Each sign-in also needs a code sent to their email."
         confirmLabel="Make Admin"
         onConfirm={(reason) => act("POST", "/admin/team/admins", { email, reason }, "Admin added").then(() => setEmail(""))}
         onClose={() => setInviteOpen(false)}

@@ -62,7 +62,7 @@ test("each role is blocked from other areas", async ({ page }) => {
   await expect(page).toHaveURL(/access-denied/);
 });
 
-test("admin needs two-step sign-in", async ({ page }) => {
+test("admin signs in with a password and then an emailed code", async ({ page }) => {
   await loginAdmin(page);
   await expect(page).toHaveURL(/\/admin/);
   await expect(page.getByRole("heading", { name: "Admin overview" })).toBeVisible();
@@ -70,7 +70,7 @@ test("admin needs two-step sign-in", async ({ page }) => {
 
 test("admin password alone does not open the admin area", async ({ page }) => {
   await login(page, "admin2@example.com");
-  await expect(page.getByRole("heading", { name: "Two-step sign-in" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Check your email" })).toBeVisible();
   await page.goto("/admin");
   await expect(page).toHaveURL(/\/login/);
 });

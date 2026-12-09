@@ -29,7 +29,7 @@ def create_admin(email: str, name: str) -> None:
             )
         )
         db.commit()
-    print("Admin created. Sign in and enrol two-step sign-in (TOTP) on first login.")
+    print("Admin created. Sign in with the password; a 6-digit code is then emailed as the second step.")
 
 
 def main() -> None:

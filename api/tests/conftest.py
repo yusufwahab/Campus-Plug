@@ -25,7 +25,6 @@ TEST_ENV = {
 }
 os.environ.update(TEST_ENV)
 
-import pyotp  # noqa: E402
 import pytest  # noqa: E402
 from fastapi.testclient import TestClient  # noqa: E402
 from sqlalchemy import create_engine  # noqa: E402
@@ -92,12 +91,8 @@ class Helpers:
         assert res.status_code == 200, res.text
         body = res.json()
         if body["mfa_required"]:
-            user = self.db.query(User).filter_by(email=email).one()
-            if not user.mfa_secret:
-                self.client.post("/api/v1/auth/mfa/enroll", json={"mfa_token": body["mfa_token"]})
-                self.db.refresh(user)
-            code = pyotp.TOTP(user.mfa_secret).now()
-            body = self.client.post("/api/v1/auth/mfa/verify", json={"mfa_token": body["mfa_token"], "code": code}).json()
+            # Admins: the second step is the code emailed at login (shown here because tests expose dev codes).
+            body = self.client.post("/api/v1/auth/mfa/verify", json={"mfa_token": body["mfa_token"], "code": body["dev_code"]}).json()
         return {"Authorization": f"Bearer {body['token']}"}
 
 

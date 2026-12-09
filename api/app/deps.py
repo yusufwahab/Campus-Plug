@@ -35,7 +35,7 @@ def optional_user(db: DB, authorization: Annotated[str | None, Header()] = None)
     user = _load_user(db, claims)
     if user is None or user.deleted_at is not None or user.status != "active":
         return None
-    # Tokens carry aal=2 only after the admin TOTP step. Not a mapped column.
+    # Tokens carry aal=2 only after the admin's emailed-code step. Not a mapped column.
     user.token_aal = 2 if claims.get("aal") == 2 else 1  # type: ignore[attr-defined]
     return user
 

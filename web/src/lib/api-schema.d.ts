@@ -38,7 +38,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/auth/mfa/enroll": {
+    "/api/v1/auth/mfa/resend": {
         parameters: {
             query?: never;
             header?: never;
@@ -47,8 +47,11 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Mfa Enroll */
-        post: operations["mfa_enroll_api_v1_auth_mfa_enroll_post"];
+        /**
+         * Mfa Resend
+         * @description Emails the admin a fresh sign-in code. The earlier code stops working.
+         */
+        post: operations["mfa_resend_api_v1_auth_mfa_resend_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -3824,8 +3827,8 @@ export interface components {
             /** Created At */
             created_at: string;
         };
-        /** MfaEnrollIn */
-        MfaEnrollIn: {
+        /** MfaResendIn */
+        MfaResendIn: {
             /** Mfa Token */
             mfa_token: string;
         };
@@ -4918,6 +4921,8 @@ export interface components {
             mfa_enrolled: boolean;
             /** Mfa Token */
             mfa_token?: string | null;
+            /** Dev Code */
+            dev_code?: string | null;
         };
         /** UserOut */
         UserOut: {
@@ -5215,7 +5220,7 @@ export interface operations {
             };
         };
     };
-    mfa_enroll_api_v1_auth_mfa_enroll_post: {
+    mfa_resend_api_v1_auth_mfa_resend_post: {
         parameters: {
             query?: never;
             header?: never;
@@ -5224,7 +5229,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["MfaEnrollIn"];
+                "application/json": components["schemas"]["MfaResendIn"];
             };
         };
         responses: {
@@ -5235,7 +5240,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        [key: string]: string;
+                        [key: string]: string | null;
                     };
                 };
             };

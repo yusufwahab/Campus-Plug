@@ -1,5 +1,3 @@
-import pyotp
-
 from app.models.identity import UserPermission
 from app.models.system import ActivityLog
 
@@ -120,18 +118,42 @@ def test_buyer_cannot_use_admin_endpoints(client, h):
 
 
 def test_admin_needs_two_step_sign_in(client, h):
+    from app.adapters.email import LocalEmail
+
     admin = h.make_user("boss@example.com", role="admin")
+    before = len(LocalEmail.outbox)
     first = client.post(f"{API}/auth/login", json={"email": "boss@example.com", "password": "password123"}).json()
-    assert first["token"] is None and first["mfa_required"] is True and first["mfa_enrolled"] is False
+    assert first["token"] is None and first["mfa_required"] is True
+    # the second step is a code sent to the admin's email
+    assert len(LocalEmail.outbox) == before + 1 and LocalEmail.outbox[-1][0] == "boss@example.com"
+    assert first["dev_code"] in LocalEmail.outbox[-1][2]
     # an mfa token is not a session
     assert client.get(f"{API}/admin/users", headers={"Authorization": f"Bearer {first['mfa_token']}"}).status_code == 401
-    secret = client.post(f"{API}/auth/mfa/enroll", json={"mfa_token": first["mfa_token"]}).json()["secret"]
-    assert client.post(f"{API}/auth/mfa/verify", json={"mfa_token": first["mfa_token"], "code": "000000"}).status_code == 401
-    done = client.post(f"{API}/auth/mfa/verify", json={"mfa_token": first["mfa_token"], "code": pyotp.TOTP(secret).now()}).json()
+    wrong = "000000" if first["dev_code"] != "000000" else "111111"
+    assert client.post(f"{API}/auth/mfa/verify", json={"mfa_token": first["mfa_token"], "code": wrong}).status_code == 400
+    done = client.post(f"{API}/auth/mfa/verify", json={"mfa_token": first["mfa_token"], "code": first["dev_code"]}).json()
     headers = {"Authorization": f"Bearer {done['token']}"}
     assert client.get(f"{API}/admin/users", headers=headers).status_code == 200
     db_admin = h.db.get(type(admin), admin.id)
     assert db_admin.mfa_enabled is True
+    # a used code cannot be used again
+    assert client.post(f"{API}/auth/mfa/verify", json={"mfa_token": first["mfa_token"], "code": first["dev_code"]}).status_code == 400
+
+
+def test_admin_can_get_a_new_code_and_the_old_one_stops_working(client, h):
+    h.make_user("boss@example.com", role="admin")
+    first = client.post(f"{API}/auth/login", json={"email": "boss@example.com", "password": "password123"}).json()
+    again = client.post(f"{API}/auth/mfa/resend", json={"mfa_token": first["mfa_token"]}).json()
+    assert again["dev_code"]
+    if again["dev_code"] != first["dev_code"]:
+        assert client.post(f"{API}/auth/mfa/verify", json={"mfa_token": first["mfa_token"], "code": first["dev_code"]}).status_code == 400
+    done = client.post(f"{API}/auth/mfa/verify", json={"mfa_token": first["mfa_token"], "code": again["dev_code"]})
+    assert done.status_code == 200 and done.json()["token"]
+
+
+def test_admin_code_cannot_be_requested_without_the_password_step(client, h):
+    h.make_user("boss@example.com", role="admin")
+    assert client.post(f"{API}/auth/mfa/resend", json={"mfa_token": "not-a-token"}).status_code == 401
 
 
 def test_admin_token_without_aal2_is_rejected(client, h):

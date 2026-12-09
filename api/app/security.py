@@ -5,7 +5,6 @@ from typing import Any
 
 import bcrypt
 import jwt
-import pyotp
 
 from app.config import get_settings
 from app.db import utcnow
@@ -47,15 +46,3 @@ def create_token(
 
 def decode_local_token(token: str) -> dict[str, Any]:
     return jwt.decode(token, get_settings().jwt_secret, algorithms=[ALGORITHM])
-
-
-def new_totp_secret() -> str:
-    return pyotp.random_base32()
-
-
-def totp_uri(secret: str, email: str) -> str:
-    return pyotp.TOTP(secret).provisioning_uri(name=email, issuer_name="Kampus Trade")
-
-
-def verify_totp(secret: str, code: str) -> bool:
-    return pyotp.TOTP(secret).verify(code, valid_window=1)

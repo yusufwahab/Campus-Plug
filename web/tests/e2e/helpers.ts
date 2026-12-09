@@ -1,44 +1,25 @@
-import { createHmac } from "node:crypto";
 import type { Page } from "@playwright/test";
 
 export const PASSWORD = "Passw0rd!test";
-export const ADMIN_TOTP_SECRET = "JBSWY3DPEHPK3PXP";
 export const API = "http://localhost:8100/api/v1";
-
-function base32Decode(input: string): Buffer {
-  const alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567";
-  let bits = "";
-  for (const c of input.replace(/=+$/, "")) bits += alphabet.indexOf(c).toString(2).padStart(5, "0");
-  const bytes: number[] = [];
-  for (let i = 0; i + 8 <= bits.length; i += 8) bytes.push(parseInt(bits.slice(i, i + 8), 2));
-  return Buffer.from(bytes);
-}
-
-/** RFC 6238 TOTP (SHA-1, 30s, 6 digits), matching pyotp. */
-export function totp(secret: string, now = Date.now()): string {
-  const counter = Buffer.alloc(8);
-  counter.writeBigUInt64BE(BigInt(Math.floor(now / 30000)));
-  const hmac = createHmac("sha1", base32Decode(secret)).update(counter).digest();
-  const offset = hmac[hmac.length - 1] & 0xf;
-  const code = ((hmac.readUInt32BE(offset) & 0x7fffffff) % 1_000_000).toString().padStart(6, "0");
-  return code;
-}
 
 export async function login(page: Page, email: string, next?: string) {
   await page.goto(next ? `/login?next=${encodeURIComponent(next)}` : "/login");
   await page.getByLabel("Email").fill(email);
   await page.getByLabel("Password", { exact: true }).fill(PASSWORD);
   await page.getByRole("button", { name: "Sign in" }).click();
-  // Wait for the session to be stored: either we leave /login, or the admin two-step prompt appears.
+  // Wait for the session to be stored: either we leave /login, or the admin's emailed-code step appears.
   await Promise.race([
     page.waitForURL((u) => !u.pathname.startsWith("/login")),
-    page.getByRole("heading", { name: "Two-step sign-in" }).waitFor(),
+    page.getByRole("heading", { name: "Check your email" }).waitFor(),
   ]);
 }
 
 export async function loginAdmin(page: Page, email = "admin1@example.com") {
   await login(page, email);
-  await page.getByLabel("6-digit code").fill(totp(ADMIN_TOTP_SECRET));
+  // The test API shows the emailed code on the page (EXPOSE_DEV_CODES); a real admin reads it from their inbox.
+  const code = (await page.getByTestId("dev-code").textContent())?.trim() ?? "";
+  await page.getByLabel("6-digit code").fill(code);
   await page.getByRole("button", { name: "Verify and sign in" }).click();
   await page.waitForURL((u) => !u.pathname.startsWith("/login"));
 }

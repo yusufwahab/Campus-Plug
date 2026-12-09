@@ -26,7 +26,9 @@ function LoginForm() {
   const requestedNext = useSearchParams().get("next");
   const next = safeNext(requestedNext);
   const [error, setError] = useState<string | null>(null);
-  const [mfa, setMfa] = useState<{ token: string; enrolled: boolean; secret?: string } | null>(null);
+  // Admins: after the password, a 6-digit code is emailed to them as the second step.
+  const [mfa, setMfa] = useState<{ token: string; devCode: string | null } | null>(null);
+  const [resent, setResent] = useState(false);
   const [withCode, setWithCode] = useState(false);
 
   const creds = useForm<Login>({ resolver: zodResolver(loginSchema) });
@@ -44,11 +46,7 @@ function LoginForm() {
     try {
       const res = await api<TokenOut>("/auth/login", { method: "POST", body: values, token: null });
       if (res.mfa_required && res.mfa_token) {
-        let secret: string | undefined;
-        if (!res.mfa_enrolled) {
-          secret = (await api<{ secret: string }>("/auth/mfa/enroll", { method: "POST", body: { mfa_token: res.mfa_token }, token: null })).secret;
-        }
-        setMfa({ token: res.mfa_token, enrolled: !!res.mfa_enrolled, secret });
+        setMfa({ token: res.mfa_token, devCode: res.dev_code ?? null });
       } else if (res.token) {
         await finish(res.token);
       }
@@ -67,46 +65,42 @@ function LoginForm() {
     }
   }
 
+  async function resend() {
+    if (!mfa) return;
+    setError(null);
+    try {
+      const res = await api<{ dev_code: string | null }>("/auth/mfa/resend", { method: "POST", body: { mfa_token: mfa.token }, token: null });
+      setMfa({ ...mfa, devCode: res.dev_code ?? null });
+      setResent(true);
+    } catch (e) {
+      setError(e instanceof ApiError ? e.message : "Could not send a new code.");
+    }
+  }
+
   if (mfa) {
-    const emailForKey = creds.getValues("email");
-    const otpauth = mfa.secret ? `otpauth://totp/Kampus%20Trade:${encodeURIComponent(emailForKey)}?secret=${mfa.secret}&issuer=Kampus%20Trade` : null;
     return (
-      <AuthCard title="Two-step sign-in" subtitle={mfa.secret ? "Admin accounts are protected with a code from an authenticator app. This is a one-time setup." : "Open your authenticator app and type the 6-digit code for Kampus Trade."}>
-        <form onSubmit={code.handleSubmit(onCode)} className="space-y-5" noValidate>
-          {mfa.secret && (
-            <ol className="space-y-4 text-sm">
-              <li>
-                <p className="font-semibold">1. Install an authenticator app</p>
-                <p className="text-muted">Google Authenticator, Microsoft Authenticator or Authy all work.</p>
-              </li>
-              <li>
-                <p className="font-semibold">2. Add Kampus Trade to it</p>
-                <p className="text-muted">Choose &ldquo;Enter a setup key&rdquo; and paste this key.</p>
-                <div className="mt-2 flex items-center gap-2 rounded-input border border-line bg-ground p-2">
-                  <code className="min-w-0 flex-1 break-all px-1 font-mono text-sm" data-testid="mfa-secret">
-                    {mfa.secret}
-                  </code>
-                  <Button variant="tertiary" className="shrink-0" onClick={() => void navigator.clipboard?.writeText(mfa.secret ?? "")}>
-                    Copy
-                  </Button>
-                </div>
-                {otpauth && (
-                  <a href={otpauth} className="mt-2 inline-block font-semibold underline underline-offset-4">
-                    On this phone? Open in your authenticator
-                  </a>
-                )}
-              </li>
-              <li>
-                <p className="font-semibold">3. Type the 6-digit code it shows</p>
-              </li>
-            </ol>
+      <AuthCard title="Check your email" subtitle={`Admin sign-in has a second step. We sent a 6-digit code to ${creds.getValues("email")}. It works once and expires in 10 minutes.`}>
+        <form onSubmit={code.handleSubmit(onCode)} className="space-y-4" noValidate>
+          {mfa.devCode && (
+            <p className="rounded-input bg-info-bg p-3 text-sm text-info-fg">
+              Test mode (no email provider yet). Your code is <strong data-testid="dev-code">{mfa.devCode}</strong>
+            </p>
           )}
-          <Input label="6-digit code" inputMode="numeric" autoComplete="one-time-code" maxLength={6} error={code.formState.errors.code?.message} {...code.register("code")} />
+          <Input label="6-digit code" inputMode="numeric" autoComplete="one-time-code" maxLength={6} autoFocus error={code.formState.errors.code?.message} {...code.register("code")} />
           <FormError message={error} />
           <Button type="submit" className="w-full" loading={code.formState.isSubmitting}>
             Verify and sign in
           </Button>
         </form>
+        <p className="mt-4 flex flex-wrap items-center gap-x-5 text-sm">
+          <button type="button" className="min-h-11 font-semibold underline" onClick={() => void resend()}>
+            Send a new code
+          </button>
+          {resent && <span role="status" className="text-muted">New code sent. The old one no longer works.</span>}
+          <button type="button" className="min-h-11 font-semibold underline" onClick={() => { setMfa(null); setResent(false); setError(null); code.reset(); }}>
+            Start again
+          </button>
+        </p>
       </AuthCard>
     );
   }

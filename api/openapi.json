@@ -87,18 +87,19 @@
         }
       }
     },
-    "/api/v1/auth/mfa/enroll": {
+    "/api/v1/auth/mfa/resend": {
       "post": {
         "tags": [
           "auth"
         ],
-        "summary": "Mfa Enroll",
-        "operationId": "mfa_enroll_api_v1_auth_mfa_enroll_post",
+        "summary": "Mfa Resend",
+        "description": "Emails the admin a fresh sign-in code. The earlier code stops working.",
+        "operationId": "mfa_resend_api_v1_auth_mfa_resend_post",
         "requestBody": {
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/MfaEnrollIn"
+                "$ref": "#/components/schemas/MfaResendIn"
               }
             }
           },
@@ -111,10 +112,17 @@
               "application/json": {
                 "schema": {
                   "additionalProperties": {
-                    "type": "string"
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
                   },
                   "type": "object",
-                  "title": "Response Mfa Enroll Api V1 Auth Mfa Enroll Post"
+                  "title": "Response Mfa Resend Api V1 Auth Mfa Resend Post"
                 }
               }
             }
@@ -13839,7 +13847,7 @@
         ],
         "title": "MessageOut"
       },
-      "MfaEnrollIn": {
+      "MfaResendIn": {
         "properties": {
           "mfa_token": {
             "type": "string",
@@ -13850,7 +13858,7 @@
         "required": [
           "mfa_token"
         ],
-        "title": "MfaEnrollIn"
+        "title": "MfaResendIn"
       },
       "MfaVerifyIn": {
         "properties": {
@@ -16979,6 +16987,17 @@
               }
             ],
             "title": "Mfa Token"
+          },
+          "dev_code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dev Code"
           }
         },
         "type": "object",

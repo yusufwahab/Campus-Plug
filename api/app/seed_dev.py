@@ -15,12 +15,11 @@ from app.models.identity import Campus, Location, User, UserPermission
 from app.security import hash_password
 
 PASSWORD = "Passw0rd!test"  # test accounts only
-ADMIN_TOTP_SECRET = "JBSWY3DPEHPK3PXP"  # test admin only; real admins enrol their own authenticator
 
 ACCOUNTS = [
     # email, name, role, extra
-    ("admin1@example.com", "Ada Admin", "admin", {"mfa_secret": ADMIN_TOTP_SECRET, "mfa_enabled": True}),
-    ("admin2@example.com", "Bola Admin", "admin", {"mfa_secret": ADMIN_TOTP_SECRET, "mfa_enabled": True}),
+    ("admin1@example.com", "Ada Admin", "admin", {"mfa_enabled": True}),
+    ("admin2@example.com", "Bola Admin", "admin", {"mfa_enabled": True}),
     ("verifier@example.com", "Vera Verifier", "buyer", {}),
     ("rep@example.com", "Rita Rep", "buyer", {}),
     ("buyer1@example.com", "Tolu Buyer", "buyer", {}),

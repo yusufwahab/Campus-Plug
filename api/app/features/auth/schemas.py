@@ -68,7 +68,7 @@ class MfaVerifyIn(BaseModel):
     code: str = Field(min_length=6, max_length=6)
 
 
-class MfaEnrollIn(BaseModel):
+class MfaResendIn(BaseModel):
     mfa_token: str
 
 
@@ -79,8 +79,9 @@ class EmailCodeIn(BaseModel):
 class TokenOut(BaseModel):
     token: str | None = None
     mfa_required: bool = False
-    mfa_enrolled: bool = False
+    mfa_enrolled: bool = False  # kept for older clients; the second step is always an emailed code now
     mfa_token: str | None = None
+    dev_code: str | None = None  # TEST ONLY: the emailed admin code, when EXPOSE_DEV_CODES is on outside production
 
 
 class UserOut(BaseModel):

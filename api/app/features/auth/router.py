@@ -16,7 +16,7 @@ from app.features.auth.schemas import (
     EmailCodeIn,
     ForgotIn,
     LoginIn,
-    MfaEnrollIn,
+    MfaResendIn,
     MfaVerifyIn,
     OnboardingIn,
     PasswordChangeIn,
@@ -36,10 +36,7 @@ from app.security import (
     decode_local_token,
     hash_code,
     hash_password,
-    new_totp_secret,
-    totp_uri,
     verify_password,
-    verify_totp,
 )
 
 router = APIRouter(tags=["auth"])
@@ -77,9 +74,31 @@ def login(body: LoginIn, db: DB) -> TokenOut:
     if user.status != "active":
         raise HTTPException(403, "This account is not active.")
     if user.role in ADMIN_ROLES:
-        # Admins never get a full session from a password alone.
-        return TokenOut(mfa_required=True, mfa_enrolled=user.mfa_enabled, mfa_token=create_token(str(user.id), purpose="mfa", minutes=10))
+        # Admins never get a full session from a password alone: a 6-digit code goes to their email as the second step.
+        code = _send_code(db, user)
+        return TokenOut(
+            mfa_required=True, mfa_enrolled=True, mfa_token=create_token(str(user.id), purpose="mfa", minutes=10), dev_code=_exposed(code)
+        )
     return TokenOut(token=create_token(str(user.id), role=user.role))
+
+
+def _exposed(code: str | None) -> str | None:
+    """TEST ONLY: lets the full flow run without a real mailbox. Never enabled in production."""
+    settings = get_settings()
+    return code if code and settings.expose_dev_codes and not settings.is_production else None
+
+
+def _check_code(db: DB, user: User, code: str) -> None:
+    """Checks the newest emailed code: 10 minutes, 5 tries, one use. Raises with a plain message when it fails."""
+    row = db.scalar(select(EmailCode).where(EmailCode.user_id == user.id, EmailCode.used.is_(False)).order_by(EmailCode.id.desc()).limit(1))
+    if row is None or row.expires_at < utcnow() or row.attempts >= 5:
+        raise HTTPException(400, "That code has expired. Request a new one.")
+    row.attempts += 1
+    if row.code_hash != hash_code(code):
+        db.commit()
+        raise HTTPException(400, "That code is not correct.")
+    row.used = True
+    user.email_verified = True  # the code proves they own the mailbox
 
 
 def _mfa_user(db: DB, mfa_token: str) -> User:
@@ -95,21 +114,17 @@ def _mfa_user(db: DB, mfa_token: str) -> User:
     return user
 
 
-@router.post("/auth/mfa/enroll", dependencies=[Depends(rate_limit("mfa", 10, 300))])
-def mfa_enroll(body: MfaEnrollIn, db: DB) -> dict[str, str]:
+@router.post("/auth/mfa/resend", dependencies=[Depends(rate_limit("mfa-resend", 5, 900))])
+def mfa_resend(body: MfaResendIn, db: DB) -> dict[str, str | None]:
+    """Emails the admin a fresh sign-in code. The earlier code stops working."""
     user = _mfa_user(db, body.mfa_token)
-    if user.mfa_enabled:
-        raise HTTPException(409, "Two-step sign-in is already set up.")
-    user.mfa_secret = new_totp_secret()
-    db.commit()
-    return {"secret": user.mfa_secret, "uri": totp_uri(user.mfa_secret, user.email)}
+    return {"status": "sent", "dev_code": _exposed(_send_code(db, user))}
 
 
 @router.post("/auth/mfa/verify", response_model=TokenOut, dependencies=[Depends(rate_limit("mfa", 10, 300))])
 def mfa_verify(body: MfaVerifyIn, db: DB) -> TokenOut:
     user = _mfa_user(db, body.mfa_token)
-    if not user.mfa_secret or not verify_totp(user.mfa_secret, body.code):
-        raise HTTPException(401, "That code is not correct.")
+    _check_code(db, user, body.code)
     user.mfa_enabled = True
     db.commit()
     return TokenOut(token=create_token(str(user.id), role=user.role, aal=2, minutes=60 * 8))
@@ -139,12 +154,10 @@ def code_start(body: CodeStartIn, db: DB) -> dict[str, str | None]:
         db.add(user)
         db.commit()
     code = None
-    # Admins always sign in with a password and an authenticator code; inactive accounts get nothing.
+    # Admins always sign in with a password and then an emailed code; inactive accounts get nothing.
     if user.deleted_at is None and user.status == "active" and user.role not in ADMIN_ROLES:
         code = _send_code(db, user)
-    settings = get_settings()
-    exposed = code if settings.expose_dev_codes and not settings.is_production else None
-    return {"status": "sent", "dev_code": exposed}
+    return {"status": "sent", "dev_code": _exposed(code)}
 
 
 @router.post("/auth/code/verify", response_model=TokenOut, dependencies=[Depends(rate_limit("code-verify", 10, 300))])
@@ -154,15 +167,7 @@ def code_verify(body: CodeVerifyIn, db: DB) -> TokenOut:
         raise HTTPException(400, "That code is not correct.")
     if user.status != "active":
         raise HTTPException(403, "This account is not active.")
-    row = db.scalar(select(EmailCode).where(EmailCode.user_id == user.id, EmailCode.used.is_(False)).order_by(EmailCode.id.desc()).limit(1))
-    if row is None or row.expires_at < utcnow() or row.attempts >= 5:
-        raise HTTPException(400, "That code has expired. Request a new one.")
-    row.attempts += 1
-    if row.code_hash != hash_code(body.code):
-        db.commit()
-        raise HTTPException(400, "That code is not correct.")
-    row.used = True
-    user.email_verified = True  # the code proves they own the mailbox
+    _check_code(db, user, body.code)
     db.commit()
     return TokenOut(token=create_token(str(user.id), role=user.role))
 
