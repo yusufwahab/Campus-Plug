@@ -42,7 +42,14 @@ export function DashboardShell({ kind, children }: Props) {
           className={clsx(
             "flex min-h-11 items-center rounded-full text-sm font-semibold",
             variant === "rail" ? "flex-col justify-center gap-0.5 rounded-2xl px-1 py-2 text-[10px]" : "gap-3 px-4",
-            active ? "bg-lime text-ink" : admin ? "text-white/85 hover:bg-white/10 hover:text-white" : "text-ink hover:bg-white",
+            // The admin sidebar and rail are dark green; the phone menu drawer is a white sheet for both kinds, so it needs dark text.
+            active
+              ? "bg-lime text-ink"
+              : admin && variant !== "drawer"
+                ? "text-white/85 hover:bg-white/10 hover:text-white"
+                : variant === "drawer"
+                  ? "text-ink hover:bg-ground"
+                  : "text-ink hover:bg-white",
           )}
         >
           <Icon className="size-5 shrink-0" aria-hidden="true" />
