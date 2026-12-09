@@ -94,6 +94,32 @@ label,
   -webkit-tap-highlight-color: transparent;
 }
 
+/* Tailwind 4 leaves buttons with the arrow cursor. Anything you can press shows the pointing hand; disabled things show it is off.
+   In the base layer so a component can still override it with a cursor-* class. */
+@layer base {
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]),
+  [role="radio"]:not([aria-disabled="true"]),
+  [role="tab"],
+  [role="switch"],
+  [role="option"],
+  summary,
+  select:not(:disabled),
+  input[type="checkbox"]:not(:disabled),
+  input[type="radio"]:not(:disabled),
+  input[type="submit"]:not(:disabled),
+  input[type="file"]:not(:disabled),
+  label:has(input[type="checkbox"]:not(:disabled)),
+  label:has(input[type="radio"]:not(:disabled)) {
+    cursor: pointer;
+  }
+  button:disabled,
+  [aria-disabled="true"],
+  select:disabled {
+    cursor: not-allowed;
+  }
+}
+
 /* Intro slides: a short fade and rise as each one appears. */
 @keyframes introIn {
   from {
