@@ -30,6 +30,16 @@ class Location(Base):
     enabled: Mapped[bool] = mapped_column(Boolean, default=True)
 
 
+class Department(Base):
+    """A department inside a faculty. A student picks theirs after choosing the faculty."""
+
+    __tablename__ = "departments"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    faculty_id: Mapped[int] = mapped_column(ForeignKey("locations.id"), index=True)  # a location of kind "faculty"
+    name: Mapped[str] = mapped_column(String(120))
+    enabled: Mapped[bool] = mapped_column(Boolean, default=True)
+
+
 class User(Base):
     __tablename__ = "users"
     id: Mapped[int] = mapped_column(primary_key=True)
@@ -44,6 +54,9 @@ class User(Base):
     campus_id: Mapped[int | None] = mapped_column(ForeignKey("campuses.id"))
     location_id: Mapped[int | None] = mapped_column(ForeignKey("locations.id"))  # where they live or spend time: a hall or area
     faculty_id: Mapped[int | None] = mapped_column(ForeignKey("locations.id"))  # where they study: a location of kind "faculty"
+    department_id: Mapped[int | None] = mapped_column(ForeignKey("departments.id"))
+    department_other: Mapped[str] = mapped_column(String(120), default="")  # the department they typed when theirs was not listed
+    faculty_other: Mapped[str] = mapped_column(String(120), default="")  # the faculty they typed when theirs was not listed
     stay_type: Mapped[str | None] = mapped_column(String(12))  # "hostel" or "off_campus"; set during onboarding
     location_other: Mapped[str] = mapped_column(String(120), default="")  # the hall or neighbourhood they typed when theirs was not listed
     interests: Mapped[Any] = mapped_column(JSON, default=list)

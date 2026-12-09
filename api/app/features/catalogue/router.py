@@ -4,7 +4,7 @@ from sqlalchemy import select
 
 from app.deps import DB
 from app.models.catalogue import Category
-from app.models.identity import Campus, Location
+from app.models.identity import Campus, Department, Location
 
 router = APIRouter(tags=["catalogue"])
 
@@ -22,6 +22,13 @@ class LocationOut(BaseModel):
     campus_id: int
     name: str
     kind: str
+
+
+class DepartmentOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+    id: int
+    faculty_id: int
+    name: str
 
 
 class CategoryOut(BaseModel):
@@ -43,6 +50,18 @@ def locations(db: DB, campus_id: int | None = None) -> list[Location]:
     if campus_id:
         query = query.where(Location.campus_id == campus_id)
     return list(db.scalars(query))
+
+
+@router.get("/departments", response_model=list[DepartmentOut])
+def departments(db: DB, faculty_id: int | None = None) -> list[Department]:
+    query = (
+        select(Department)
+        .join(Location, Location.id == Department.faculty_id)
+        .where(Department.enabled.is_(True), Location.enabled.is_(True))
+    )
+    if faculty_id:
+        query = query.where(Department.faculty_id == faculty_id)
+    return list(db.scalars(query.order_by(Department.name)))
 
 
 @router.get("/categories", response_model=list[CategoryOut])

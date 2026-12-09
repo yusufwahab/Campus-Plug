@@ -96,10 +96,19 @@ def test_onboarding_validates_campus_and_location(client, db):
     kinds = {k: [x for x in locs if x["kind"] == k] for k in ("hall", "faculty", "district", "area")}
     assert len(kinds["hall"]) == 15 and kinds["hall"][0]["name"] == "Madam Tinubu Hall (MTH)"
     assert len(kinds["faculty"]) == 10 and len(kinds["district"]) == 11 and len(kinds["area"]) == 2
-    ok = client.post(
-        f"{API}/me/onboarding", json={"campus_id": campuses[0]["id"], "location_id": locs[0]["id"], "interests": ["food"]}, headers=headers
-    )
+    faculty = kinds["faculty"][0]["id"]
+    body = {
+        "campus_id": campuses[0]["id"],
+        "stay_type": "hostel",
+        "location_id": locs[0]["id"],
+        "faculty_id": faculty,
+        "interests": ["food"],
+    }
+    ok = client.post(f"{API}/me/onboarding", json=body, headers=headers)
     assert ok.status_code == 200 and ok.json()["onboarded"] is True
+    # Where they stay and their faculty are both compulsory.
+    assert client.post(f"{API}/me/onboarding", json={**body, "faculty_id": None}, headers=headers).status_code == 422
+    assert client.post(f"{API}/me/onboarding", json={k: v for k, v in body.items() if k != "stay_type"}, headers=headers).status_code == 422
     assert client.post(f"{API}/me/onboarding", json={"campus_id": 999}, headers=headers).status_code == 422
 
 
@@ -112,7 +121,8 @@ def test_onboarding_hostel_off_campus_faculty_and_typed_other(client, db):
     faculty = next(x for x in locs if x["kind"] == "faculty")
 
     def post(**body):
-        return client.post(f"{API}/me/onboarding", json={"campus_id": campus, **body}, headers=headers)
+        # The faculty is compulsory, so every call has one unless the test says otherwise.
+        return client.post(f"{API}/me/onboarding", json={"campus_id": campus, "faculty_id": faculty["id"], **body}, headers=headers)
 
     # In a hostel: a hall from the list, plus a faculty.
     res = post(stay_type="hostel", location_id=hall["id"], faculty_id=faculty["id"])
@@ -136,6 +146,38 @@ def test_onboarding_hostel_off_campus_faculty_and_typed_other(client, db):
     # A listed place wins over typed text.
     res = post(stay_type="hostel", location_id=hall["id"], location_other="Somewhere else")
     assert res.json()["location_other"] == ""
+
+    # A faculty that is not in the list can be typed; a listed one wins.
+    res = post(stay_type="hostel", location_id=hall["id"], faculty_id=None, faculty_other="  Faculty of   Aviation ")
+    assert res.status_code == 200 and res.json()["faculty_other"] == "Faculty of Aviation" and res.json()["faculty_id"] is None
+    res = post(stay_type="hostel", location_id=hall["id"], faculty_id=faculty["id"], faculty_other="Ignored")
+    assert res.json()["faculty_other"] == "" and res.json()["faculty_id"] == faculty["id"]
+    assert post(stay_type="hostel", location_id=hall["id"], faculty_id=None, faculty_other="x").status_code == 422
+    assert post(stay_type="hostel", location_id=hall["id"], faculty_id=None).status_code == 422  # no faculty at all
+
+    # Department is optional, and a listed one must belong to the listed faculty.
+    mine = next(d for d in client.get(f"{API}/departments", params={"faculty_id": faculty["id"]}).json())
+    other = next(d for d in client.get(f"{API}/departments").json() if d["faculty_id"] != faculty["id"])
+    res = post(stay_type="hostel", location_id=hall["id"], department_id=mine["id"])
+    assert res.status_code == 200 and res.json()["department_id"] == mine["id"] and res.json()["department_other"] == ""
+    assert post(stay_type="hostel", location_id=hall["id"], department_id=other["id"]).status_code == 422
+    assert (
+        post(
+            stay_type="hostel", location_id=hall["id"], faculty_id=None, faculty_other="Faculty of Aviation", department_id=mine["id"]
+        ).status_code
+        == 422
+    )
+    # Not listed: typed text, with or without a listed faculty. A listed department wins over typed text.
+    res = post(stay_type="hostel", location_id=hall["id"], department_other="  Data   Science ")
+    assert res.json()["department_other"] == "Data Science" and res.json()["department_id"] is None
+    res = post(
+        stay_type="hostel", location_id=hall["id"], faculty_id=None, faculty_other="Faculty of Aviation", department_other="Pilot Studies"
+    )
+    assert res.status_code == 200 and res.json()["department_other"] == "Pilot Studies"
+    res = post(stay_type="hostel", location_id=hall["id"], department_id=mine["id"], department_other="Ignored")
+    assert res.json()["department_other"] == ""
+    assert post(stay_type="hostel", location_id=hall["id"], department_other="x").status_code == 422
+    assert post(stay_type="hostel", location_id=hall["id"]).json()["department_id"] is None  # skipping it is fine
 
 
 def test_all_categories_seeded(client):

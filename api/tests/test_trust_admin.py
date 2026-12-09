@@ -370,6 +370,39 @@ def test_listing_limit_setting_takes_effect_immediately(client, h, db):
     assert client.post(f"{API}/listings", json=listing_body(db), headers=seller).status_code == 201
 
 
+def test_departments_listed_by_faculty_and_managed_by_admin(client, h, db):
+    faculties = [x for x in client.get(f"{API}/locations").json() if x["kind"] == "faculty"]
+    law = next(f for f in faculties if f["name"] == "Faculty of Law")
+    science = next(f for f in faculties if f["name"] == "Faculty of Science")
+    law_depts = client.get(f"{API}/departments", params={"faculty_id": law["id"]}).json()
+    assert [d["name"] for d in law_depts] == [
+        "Business Law",
+        "Jurisprudence and International Law",
+        "Private and Property Law",
+        "Public Law",
+    ]
+    assert all(d["faculty_id"] == law["id"] for d in law_depts)
+    assert len(client.get(f"{API}/departments").json()) > len(law_depts)
+
+    admin = admin_headers(client, h)
+    body = {"faculty_id": science["id"], "name": "Data Science", "reason": "New department"}
+    made = client.post(f"{API}/admin/departments", json=body, headers=admin)
+    assert made.status_code == 201
+    # Only a faculty can hold departments, and a short name is refused.
+    hall = next(x for x in client.get(f"{API}/locations").json() if x["kind"] == "hall")
+    assert client.post(f"{API}/admin/departments", json={**body, "faculty_id": hall["id"]}, headers=admin).status_code == 422
+    assert client.post(f"{API}/admin/departments", json={**body, "name": "x"}, headers=admin).status_code == 422
+    # Hiding one removes it from the public list; the change is logged.
+    did = made.json()["id"]
+    assert (
+        client.put(f"{API}/admin/departments/{did}", json={**body, "enabled": False, "reason": "Closed"}, headers=admin).status_code == 200
+    )
+    assert "Data Science" not in [d["name"] for d in client.get(f"{API}/departments", params={"faculty_id": science["id"]}).json()]
+    assert db.query(ActivityLog).filter(ActivityLog.action.like("department.%")).count() == 2
+    # Visitors cannot manage them.
+    assert client.post(f"{API}/admin/departments", json=body).status_code == 401
+
+
 def test_category_campus_and_location_management(client, h, db):
     admin = admin_headers(client, h)
     new = client.post(

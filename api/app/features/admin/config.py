@@ -7,7 +7,7 @@ from sqlalchemy import select
 from app.audit import log_admin_action
 from app.deps import DB, AdminUser
 from app.models.catalogue import Category
-from app.models.identity import Campus, Location
+from app.models.identity import Campus, Department, Location
 from app.models.system import Setting
 from app.models.trust import Announcement, BannedItem, Policy
 from app.settings_store import DEFAULTS, all_settings
@@ -246,6 +246,67 @@ def update_location(location_id: int, body: LocationIn, admin: AdminUser, db: DB
     loc.name, loc.kind, loc.enabled = body.name, body.kind, body.enabled
     db.commit()
     return loc
+
+
+class DepartmentIn(BaseModel):
+    faculty_id: int
+    name: str = Field(min_length=2, max_length=120)
+    enabled: bool = True
+    reason: str = Field(min_length=3)
+
+
+class DepartmentAdmin(BaseModel):
+    id: int
+    faculty_id: int
+    name: str
+    enabled: bool
+
+
+def _faculty_or_422(db: DB, faculty_id: int) -> None:
+    faculty = db.get(Location, faculty_id)
+    if faculty is None or faculty.kind != "faculty":
+        raise HTTPException(422, "Choose a faculty.")
+
+
+@router.get("/departments", response_model=list[DepartmentAdmin])
+def list_departments(admin: AdminUser, db: DB, faculty_id: int | None = None) -> list[Department]:
+    query = select(Department).order_by(Department.faculty_id, Department.name)
+    if faculty_id:
+        query = query.where(Department.faculty_id == faculty_id)
+    return list(db.scalars(query))
+
+
+@router.post("/departments", response_model=DepartmentAdmin, status_code=201)
+def create_department(body: DepartmentIn, admin: AdminUser, db: DB) -> Department:
+    _faculty_or_422(db, body.faculty_id)
+    dept = Department(faculty_id=body.faculty_id, name=body.name.strip(), enabled=body.enabled)
+    db.add(dept)
+    log_admin_action(
+        db, admin, "department.created", "department", body.name, reason=body.reason, after=body.model_dump(exclude={"reason"})
+    )
+    db.commit()
+    return dept
+
+
+@router.put("/departments/{department_id}", response_model=DepartmentAdmin)
+def update_department(department_id: int, body: DepartmentIn, admin: AdminUser, db: DB) -> Department:
+    dept = db.get(Department, department_id)
+    if dept is None:
+        raise HTTPException(404, "Department not found")
+    _faculty_or_422(db, body.faculty_id)
+    log_admin_action(
+        db,
+        admin,
+        "department.updated",
+        "department",
+        dept.id,
+        reason=body.reason,
+        before={"name": dept.name, "faculty_id": dept.faculty_id, "enabled": dept.enabled},
+        after={"name": body.name, "faculty_id": body.faculty_id, "enabled": body.enabled},
+    )
+    dept.name, dept.faculty_id, dept.enabled = body.name.strip(), body.faculty_id, body.enabled
+    db.commit()
+    return dept
 
 
 # ---- banned items, announcements, policy text --------------------------------------------------------------------

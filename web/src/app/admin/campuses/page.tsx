@@ -11,14 +11,19 @@ import { useAction, useApiQuery } from "@/lib/hooks";
 
 type Campus = components["schemas"]["CampusAdmin"];
 type Location = components["schemas"]["LocationAdmin"];
+type Department = components["schemas"]["DepartmentAdmin"];
 
 export default function AdminCampuses() {
   const campuses = useApiQuery<Campus[]>(["admin-campuses"], "/admin/campuses");
   const locations = useApiQuery<Location[]>(["admin-locations"], "/admin/locations");
-  const act = useAction([["admin-campuses"], ["admin-locations"]]);
+  const departments = useApiQuery<Department[]>(["admin-departments"], "/admin/departments");
+  const act = useAction([["admin-campuses"], ["admin-locations"], ["admin-departments"], ["departments"], ["locations"]]);
   const [campus, setCampus] = useState<Campus | "new" | null>(null);
   const [loc, setLoc] = useState<Location | "new" | null>(null);
   const [cf, setCf] = useState({ slug: "", name: "", enabled: false });
+  const [dept, setDept] = useState<Department | "new" | null>(null);
+  const [df, setDf] = useState({ faculty_id: "", name: "", enabled: true });
+  const faculties = locations.data?.filter((l) => l.kind === "faculty") ?? [];
   const [lf, setLf] = useState({ campus_id: "", name: "", kind: "hall", enabled: true });
 
   return (
@@ -26,6 +31,7 @@ export default function AdminCampuses() {
       <PageHeader title="Campuses and locations">
         <Button onClick={() => { setCf({ slug: "", name: "", enabled: false }); setCampus("new"); }}>New campus</Button>
         <Button variant="tertiary" onClick={() => { setLf({ campus_id: String(campuses.data?.[0]?.id ?? ""), name: "", kind: "hall", enabled: true }); setLoc("new"); }}>New location</Button>
+        <Button variant="tertiary" onClick={() => { setDf({ faculty_id: String(faculties[0]?.id ?? ""), name: "", enabled: true }); setDept("new"); }}>New department</Button>
       </PageHeader>
 
       <h2 className="mb-2 text-lg font-bold">Campuses</h2>
@@ -61,6 +67,39 @@ export default function AdminCampuses() {
         actions={(l) => <Button variant="tertiary" onClick={() => { setLf({ campus_id: String(l.campus_id), name: l.name, kind: l.kind, enabled: l.enabled }); setLoc(l); }}>Edit</Button>}
       />
 
+      <h2 className="mb-2 mt-8 text-lg font-bold">Departments</h2>
+      <p className="mb-2 text-sm text-muted">Students pick one after choosing their faculty. It is optional for them.</p>
+      <DataTable
+        label="Departments"
+        rows={departments.data}
+        loading={departments.isPending}
+        error={departments.isError ? departments.error.message : null}
+        onRetry={() => void departments.refetch()}
+        rowKey={(d) => d.id}
+        columns={[
+          { key: "n", header: "Department", render: (d) => d.name },
+          { key: "f", header: "Faculty", render: (d) => locations.data?.find((l) => l.id === d.faculty_id)?.name ?? d.faculty_id },
+          { key: "e", header: "Status", render: (d) => <Badge tone={d.enabled ? "verified" : "neutral"}>{d.enabled ? "Shown" : "Hidden"}</Badge> },
+        ]}
+        actions={(d) => <Button variant="tertiary" onClick={() => { setDf({ faculty_id: String(d.faculty_id), name: d.name, enabled: d.enabled }); setDept(d); }}>Edit</Button>}
+      />
+
+      {dept && (
+        <ReasonModal
+          open
+          title={dept === "new" ? "New department" : `Edit ${dept.name}`}
+          description="A department belongs to one faculty. Hide it instead of deleting it, so people who chose it keep their answer."
+          confirmLabel="Save department"
+          onConfirm={(reason) => (dept === "new" ? act("POST", "/admin/departments", { ...df, faculty_id: Number(df.faculty_id), reason }, "Department created") : act("PUT", `/admin/departments/${dept.id}`, { ...df, faculty_id: Number(df.faculty_id), reason }, "Department saved")).then(() => undefined)}
+          onClose={() => setDept(null)}
+        >
+          <Select label="Faculty" value={df.faculty_id} onChange={(e) => setDf({ ...df, faculty_id: e.target.value })}>
+            {faculties.map((f) => <option key={f.id} value={f.id}>{f.name}</option>)}
+          </Select>
+          <Input label="Name" value={df.name} onChange={(e) => setDf({ ...df, name: e.target.value })} />
+          <label className="flex min-h-11 items-center gap-3 text-sm font-semibold"><input type="checkbox" className="size-5 accent-forest" checked={df.enabled} onChange={(e) => setDf({ ...df, enabled: e.target.checked })} /> Shown to students</label>
+        </ReasonModal>
+      )}
       {campus && (
         <ReasonModal
           open

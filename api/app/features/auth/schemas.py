@@ -99,6 +99,9 @@ class UserOut(BaseModel):
     faculty_id: int | None = None
     stay_type: str | None = None
     location_other: str = ""
+    faculty_other: str = ""
+    department_id: int | None = None
+    department_other: str = ""
     interests: list[str]
     onboarded: bool
     mfa_enabled: bool
@@ -118,6 +121,9 @@ class OnboardingIn(BaseModel):
     location_id: int | None = None  # the hall (hostel) or the neighbourhood (off campus), when it is in the list
     location_other: str = Field(default="", max_length=120)  # typed when the hall or neighbourhood is not in the list
     faculty_id: int | None = None
+    faculty_other: str = Field(default="", max_length=120)  # typed when the faculty is not in the list
+    department_id: int | None = None  # optional: a department of the chosen (listed) faculty
+    department_other: str = Field(default="", max_length=120)  # optional: typed when the department is not in the list
     interests: list[str] = Field(default_factory=list, max_length=8)
 
 

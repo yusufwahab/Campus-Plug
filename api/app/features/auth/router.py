@@ -29,7 +29,7 @@ from app.features.auth.schemas import (
 )
 from app.features.catalogue.schemas import contains_room_number
 from app.models.commerce import Order
-from app.models.identity import ADMIN_ROLES, Campus, EmailCode, Location, User, UserPermission
+from app.models.identity import ADMIN_ROLES, Campus, Department, EmailCode, Location, User, UserPermission
 from app.models.social import Conversation, Message, Notification
 from app.ratelimit import rate_limit
 from app.security import (
@@ -238,6 +238,8 @@ def onboarding(body: OnboardingIn, user: CurrentUser, db: DB) -> UserOut:
     campus = db.get(Campus, body.campus_id)
     if campus is None or not campus.enabled:
         raise HTTPException(422, "That campus is not available yet.")
+    if not body.stay_type:
+        raise HTTPException(422, "Choose your hall, or Staying off campus.")
     other = " ".join(body.location_other.split())
     if body.location_id is not None:
         location = db.get(Location, body.location_id)
@@ -251,12 +253,28 @@ def onboarding(body: OnboardingIn, user: CurrentUser, db: DB) -> UserOut:
         raise HTTPException(422, "Choose where you stay, or type it in.")
     if other and contains_room_number(other):
         raise HTTPException(422, "Do not include a room number. Name the hall or neighbourhood only.")
+    faculty_other = " ".join(body.faculty_other.split())
     if body.faculty_id is not None:
         faculty = db.get(Location, body.faculty_id)
         if faculty is None or faculty.campus_id != campus.id or faculty.kind != "faculty":
             raise HTTPException(422, "Choose a faculty from the list.")
+        faculty_other = ""  # a listed faculty wins over typed text
+    elif len(faculty_other) < 2:
+        raise HTTPException(422, "Choose your faculty, or choose Others and type it.")
+    # Department is optional. A listed one must belong to the listed faculty chosen; otherwise it can be typed.
+    department_other = " ".join(body.department_other.split())
+    department_id = body.department_id
+    if department_id is not None:
+        department = db.get(Department, department_id)
+        if department is None or body.faculty_id is None or department.faculty_id != body.faculty_id:
+            raise HTTPException(422, "Choose a department of your faculty.")
+        department_other = ""  # a listed department wins over typed text
+    elif department_other and len(department_other) < 2:
+        raise HTTPException(422, "Type the name of your department.")
     user.campus_id, user.location_id, user.interests, user.onboarded = campus.id, body.location_id, body.interests, True
     user.faculty_id = body.faculty_id
+    user.faculty_other = faculty_other
+    user.department_id, user.department_other = department_id, department_other
     user.stay_type = body.stay_type
     user.location_other = other
     db.commit()
