@@ -279,13 +279,19 @@ def _reset_fingerprint(user: User) -> str:
     return hash_code(user.password_hash or "")[:16]
 
 
+def password_link(user: User, minutes: int, invite: bool = False) -> tuple[str, str]:
+    """A one-use link to /reset-password that lets the account holder choose a password. Returns (link, token)."""
+    token = create_token(str(user.id), purpose="reset", minutes=minutes) + "." + _reset_fingerprint(user)
+    link = f"{get_settings().web_url.rstrip('/')}/reset-password?token={token}" + ("&invite=1" if invite else "")
+    return link, token
+
+
 @router.post("/auth/forgot", dependencies=[Depends(rate_limit("forgot", 5, 3600))])
 def forgot_password(body: ForgotIn, db: DB) -> dict[str, str | None]:
     user = db.scalar(select(User).where(User.email == body.email.lower()))
     link_token = None
     if user is not None and user.deleted_at is None:
-        link_token = create_token(str(user.id), purpose="reset", minutes=30) + "." + _reset_fingerprint(user)
-        link = f"{get_settings().web_url.rstrip('/')}/reset-password?token={link_token}"
+        link, link_token = password_link(user, 30)
         message = reset_email(link)
         get_email().send(user.email, message.subject, message.text, message.html)
     settings = get_settings()

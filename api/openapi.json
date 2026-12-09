@@ -5553,7 +5553,7 @@
           "admin"
         ],
         "summary": "Make Admin",
-        "description": "Promotes an existing account. They must enrol two-step sign-in the next time they sign in.",
+        "description": "Makes someone an Admin and emails them.\n\n- No account yet: one is created (a name is needed) and they get a link to set their password.\n- An account without a password (a quick buyer account): promoted, and they get the same link.\n- An account with a password: promoted, and told to sign in again.\nAdmins always sign in with a password and then an emailed code, so everyone ends up with a password.",
         "operationId": "make_admin_api_v1_admin_team_admins_post",
         "parameters": [
           {
@@ -5589,7 +5589,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/TeamMember"
+                  "$ref": "#/components/schemas/AdminAdded"
                 }
               }
             }
@@ -10988,6 +10988,58 @@
   },
   "components": {
     "schemas": {
+      "AdminAdded": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "email": {
+            "type": "string",
+            "title": "Email"
+          },
+          "full_name": {
+            "type": "string",
+            "title": "Full Name"
+          },
+          "role": {
+            "type": "string",
+            "title": "Role"
+          },
+          "permissions": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Permissions"
+          },
+          "invited": {
+            "type": "boolean",
+            "title": "Invited"
+          },
+          "dev_link": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dev Link"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "email",
+          "full_name",
+          "role",
+          "permissions",
+          "invited"
+        ],
+        "title": "AdminAdded"
+      },
       "AdminAnalytics": {
         "properties": {
           "days": {
@@ -11130,11 +11182,24 @@
         "properties": {
           "email": {
             "type": "string",
+            "format": "email",
             "title": "Email"
           },
           "reason": {
             "type": "string",
             "title": "Reason"
+          },
+          "full_name": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 120
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Full Name"
           }
         },
         "type": "object",

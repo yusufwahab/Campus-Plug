@@ -4,11 +4,15 @@ from typing import Any
 
 from fastapi import APIRouter, HTTPException, Query
 from fastapi.responses import Response
-from pydantic import BaseModel
+from pydantic import BaseModel, EmailStr, Field
 from sqlalchemy import func, or_, select
 
+from app.adapters.email import get_email
 from app.audit import log_admin_action
+from app.config import get_settings
 from app.deps import DB, AdminUser
+from app.email_templates import admin_invite_email
+from app.features.auth.router import password_link
 from app.models.catalogue import Listing, SearchLog, Shop
 from app.models.commerce import LedgerEntry, Order, Payment, Payout
 from app.models.identity import ADMIN_ROLES, User, UserPermission
@@ -118,28 +122,58 @@ def team(admin: AdminUser, db: DB) -> list[TeamMember]:
 
 
 class AdminInvite(BaseModel):
-    email: str
+    email: EmailStr
     reason: str
+    full_name: str | None = Field(default=None, max_length=120)  # needed only when the person has no account yet
 
 
-@router.post("/team/admins", response_model=TeamMember, status_code=201)
-def make_admin(body: AdminInvite, admin: AdminUser, db: DB) -> TeamMember:
-    """Promotes an existing account. They must enrol two-step sign-in the next time they sign in."""
-    user = db.scalar(select(User).where(User.email == body.email.lower(), User.deleted_at.is_(None)))
+class AdminAdded(TeamMember):
+    invited: bool  # True when they were emailed a link to set their password
+    dev_link: str | None = None  # TEST ONLY: the emailed link, when EXPOSE_DEV_CODES is on outside production
+
+
+INVITE_HOURS = 72
+
+
+@router.post("/team/admins", response_model=AdminAdded, status_code=201)
+def make_admin(body: AdminInvite, admin: AdminUser, db: DB) -> AdminAdded:
+    """Makes someone an Admin and emails them.
+
+    - No account yet: one is created (a name is needed) and they get a link to set their password.
+    - An account without a password (a quick buyer account): promoted, and they get the same link.
+    - An account with a password: promoted, and told to sign in again.
+    Admins always sign in with a password and then an emailed code, so everyone ends up with a password.
+    """
+    email = body.email.lower()
+    user = db.scalar(select(User).where(User.email == email))
+    if user is not None and user.deleted_at is not None:
+        raise HTTPException(409, "That account was deleted. Use a different email.")
     if user is None:
-        raise HTTPException(404, "No account with that email.")
-    if user.role in ADMIN_ROLES:
+        name = (body.full_name or "").strip()
+        if len(name) < 2:
+            raise HTTPException(422, "There is no account with that email yet. Enter their name to create one.")
+        user = User(email=email, full_name=name, role="buyer", onboarded=True)
+        db.add(user)
+        db.flush()
+    elif user.role in ADMIN_ROLES:
         raise HTTPException(409, "Already an Admin.")
-    if user.status != "active":
+    elif user.status != "active":
         raise HTTPException(409, "That account is not active.")
-    if not user.password_hash:
-        # Admins sign in with a password and two-step sign-in; email-code sign-in is refused for them,
-        # so a quick account without a password would be locked out the moment it became an Admin.
-        raise HTTPException(409, "That account has no password yet. Ask them to set one in My account, Settings, then add them again.")
     log_admin_action(db, admin, "admin.granted", "user", user.id, reason=body.reason, before={"role": user.role}, after={"role": "admin"})
     user.role = "admin"
     db.commit()
-    return TeamMember(id=user.id, email=user.email, full_name=user.full_name, role=user.role, permissions=[])
+
+    link = token = None
+    if not user.password_hash:
+        link, token = password_link(user, INVITE_HOURS * 60, invite=True)
+    message = admin_invite_email(admin.full_name, link, INVITE_HOURS)
+    get_email().send(user.email, message.subject, message.text, message.html)
+
+    settings = get_settings()
+    exposed = link if link and settings.expose_dev_codes and not settings.is_production else None
+    return AdminAdded(
+        id=user.id, email=user.email, full_name=user.full_name, role=user.role, permissions=[], invited=token is not None, dev_link=exposed
+    )
 
 
 class AdminRemoval(BaseModel):

@@ -432,17 +432,37 @@ def test_banned_items_announcements_and_policies(client, h):
     assert client.put(f"{API}/admin/policies/other", json={"body": "x" * 30, "reason": "unknown policy"}, headers=admin).status_code == 404
 
 
-def test_account_without_a_password_cannot_be_made_admin(client, h, db):
-    """Admins cannot sign in with email codes, so a code-only account would be locked out after promotion."""
+def test_admin_invite_for_someone_new_creates_the_account_and_emails_a_password_link(client, h, db):
+    from app.adapters.email import LocalEmail
+
+    admin = admin_headers(client, h)
+    body = {"email": "newbie@example.com", "reason": "Joining the team"}
+    # No account yet and no name given: we ask for the name.
+    assert client.post(f"{API}/admin/team/admins", json=body, headers=admin).status_code == 422
+
+    res = client.post(f"{API}/admin/team/admins", json={**body, "full_name": "New Person"}, headers=admin)
+    assert res.status_code == 201, res.text
+    out = res.json()
+    assert out["role"] == "admin" and out["invited"] is True and out["dev_link"]
+    assert LocalEmail.outbox[-1][0] == "newbie@example.com" and "Set your password" in LocalEmail.outbox[-1][2]
+
+    # The link sets their password once; then they sign in with password plus emailed code.
+    token = out["dev_link"].split("token=")[1].split("&")[0]
+    assert client.post(f"{API}/auth/reset", json={"token": token, "new_password": "a-strong-password"}).status_code == 204
+    assert client.post(f"{API}/auth/reset", json={"token": token, "new_password": "another-password"}).status_code == 400
+    headers = h.login("newbie@example.com", "a-strong-password")
+    assert client.get(f"{API}/admin/team", headers=headers).status_code == 200
+
+
+def test_admin_invite_for_a_quick_account_without_a_password_sends_the_link(client, h, db):
     admin = admin_headers(client, h)
     user = h.make_user("quick@example.com")
     user.password_hash = None
     db.commit()
-    res = client.post(f"{API}/admin/team/admins", json={"email": "quick@example.com", "reason": "Second admin"}, headers=admin)
-    assert res.status_code == 409
-    assert "password" in res.json()["detail"]
+    out = client.post(f"{API}/admin/team/admins", json={"email": "quick@example.com", "reason": "Second admin"}, headers=admin).json()
+    assert out["invited"] is True and out["dev_link"]
     db.refresh(user)
-    assert user.role == "buyer"
+    assert user.role == "admin"
 
 
 def test_admin_can_remove_another_admin_but_not_themselves_or_the_last(client, h, db):

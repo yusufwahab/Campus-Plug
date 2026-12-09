@@ -25,6 +25,7 @@ export default function AdminTeam() {
   const act = useAction([["admin-team"], ["admin-users"]]);
   const [inviteOpen, setInviteOpen] = useState(false);
   const [email, setEmail] = useState("");
+  const [name, setName] = useState("");
   const [action, setAction] = useState<UserAction | null>(null);
   const [lookup, setLookup] = useState("");
   const [lookupError, setLookupError] = useState<string | null>(null);
@@ -81,12 +82,18 @@ export default function AdminTeam() {
       <ReasonModal
         open={inviteOpen}
         title="Add an Admin"
-        description="They get the same full access as you, including adding other Admins. They must already have an account with a password. Each sign-in also needs a code sent to their email."
+        description="They get the same full access as you, including adding other Admins. We email them: if they have no account or no password yet, the email has a link to set a password (it works for 3 days). Each sign-in then needs their password and a code sent to their email."
         confirmLabel="Make Admin"
-        onConfirm={(reason) => act("POST", "/admin/team/admins", { email, reason }, "Admin added").then(() => setEmail(""))}
+        onConfirm={(reason) =>
+          act("POST", "/admin/team/admins", { email, reason, full_name: name.trim() || null }, "Admin added. We emailed them.").then(() => {
+            setEmail("");
+            setName("");
+          })
+        }
         onClose={() => setInviteOpen(false)}
       >
-        <Input label="Account email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} />
+        <Input label="Their email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} />
+        <Input label="Their name" hint="Needed only if they do not have a Kampus Trade account yet." value={name} onChange={(e) => setName(e.target.value)} />
       </ReasonModal>
       {removing && (
         <ReasonModal

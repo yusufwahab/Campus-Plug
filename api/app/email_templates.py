@@ -110,6 +110,34 @@ def reset_email(link: str, minutes: int = 30) -> Message:
     return Message(subject, text, _layout(subject, "Choose a new password for your Kampus Trade account.", inner))
 
 
+def admin_invite_email(inviter: str, link: str | None, hours: int = 72) -> Message:
+    """Sent when someone is made an Admin. `link` lets them set a password; None when they already have one."""
+    subject = "You are now a Kampus Trade Admin"
+    intro = f"{inviter} has made you an Admin on Kampus Trade. Admins have full access to the admin console."
+    if link:
+        inner = (
+            _heading("Set your password to get started")
+            + _paragraph(intro)
+            + _paragraph("First choose a password. Then sign in: after your password, we email you a 6-digit code each time.")
+            + _button("Set my password", link)
+            + f'<p style="margin:16px 0 4px 0;font-size:14px;color:{MUTED}">The link works for {hours // 24} days and only once.</p>'
+            + f'<p style="margin:16px 0 0 0;font-size:12px;line-height:18px;color:{MUTED};word-break:break-all">Button not working? Paste this address into your browser:<br>{escape(link)}</p>'
+        )
+        text = "\n\n".join(
+            [intro, f"Set your password within {hours // 24} days: {link}", "Then sign in with it; we email you a 6-digit code each time."]
+        )
+    else:
+        sign_in = absolute("/login")
+        inner = (
+            _heading("Welcome to the admin team")
+            + _paragraph(intro)
+            + _paragraph("Sign out and sign in again with your password. We then email you a 6-digit code to finish signing in.")
+            + _button("Sign in", sign_in)
+        )
+        text = "\n\n".join([intro, f"Sign out and sign in again with your password, then enter the 6-digit code we email you: {sign_in}"])
+    return Message(subject, text, _layout(subject, intro, inner))
+
+
 def notification_email(title: str, body: str, url: str) -> Message:
     link = absolute(url)
     inner = _heading(title) + _paragraph(body) + _button("Open in Kampus Trade", link)

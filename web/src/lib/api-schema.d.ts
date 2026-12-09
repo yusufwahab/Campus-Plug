@@ -1384,7 +1384,12 @@ export interface paths {
         put?: never;
         /**
          * Make Admin
-         * @description Promotes an existing account. They must enrol two-step sign-in the next time they sign in.
+         * @description Makes someone an Admin and emails them.
+         *
+         *     - No account yet: one is created (a name is needed) and they get a link to set their password.
+         *     - An account without a password (a quick buyer account): promoted, and they get the same link.
+         *     - An account with a password: promoted, and told to sign in again.
+         *     Admins always sign in with a password and then an emailed code, so everyone ends up with a password.
          */
         post: operations["make_admin_api_v1_admin_team_admins_post"];
         delete?: never;
@@ -2830,6 +2835,23 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** AdminAdded */
+        AdminAdded: {
+            /** Id */
+            id: number;
+            /** Email */
+            email: string;
+            /** Full Name */
+            full_name: string;
+            /** Role */
+            role: string;
+            /** Permissions */
+            permissions: string[];
+            /** Invited */
+            invited: boolean;
+            /** Dev Link */
+            dev_link?: string | null;
+        };
         /** AdminAnalytics */
         AdminAnalytics: {
             /** Days */
@@ -2882,10 +2904,15 @@ export interface components {
         };
         /** AdminInvite */
         AdminInvite: {
-            /** Email */
+            /**
+             * Email
+             * Format: email
+             */
             email: string;
             /** Reason */
             reason: string;
+            /** Full Name */
+            full_name?: string | null;
         };
         /** AdminListing */
         AdminListing: {
@@ -8219,7 +8246,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["TeamMember"];
+                    "application/json": components["schemas"]["AdminAdded"];
                 };
             };
             /** @description Validation Error */

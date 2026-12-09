@@ -15,7 +15,9 @@ import { resetSchema } from "@/lib/schemas";
 type Values = z.infer<typeof resetSchema>;
 
 function ResetForm() {
-  const token = useSearchParams().get("token");
+  const params = useSearchParams();
+  const token = params.get("token");
+  const invite = params.get("invite") === "1"; // a new Admin setting their first password
   const router = useRouter();
   const toast = useToast();
   const [error, setError] = useState<string | null>(null);
@@ -25,7 +27,7 @@ function ResetForm() {
     setError(null);
     try {
       await api("/auth/reset", { method: "POST", body: { token, new_password: values.new_password }, token: null });
-      toast("Password updated. Sign in with your new password.");
+      toast(invite ? "Password set. Sign in with it now." : "Password updated. Sign in with your new password.");
       router.push("/login");
     } catch (e) {
       setError(e instanceof ApiError ? e.message : "Could not reset your password.");
@@ -40,12 +42,15 @@ function ResetForm() {
     );
   }
   return (
-    <AuthCard title="Choose a new password">
+    <AuthCard
+      title={invite ? "Set your password" : "Choose a new password"}
+      subtitle={invite ? "You have been made a Kampus Trade Admin. Choose a password, then sign in. We email you a 6-digit code each time you sign in." : undefined}
+    >
       <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4" noValidate>
         <PasswordInput label="New password" autoComplete="new-password" error={form.formState.errors.new_password?.message} {...form.register("new_password")} />
         <FormError message={error} />
         <Button type="submit" className="w-full" loading={form.formState.isSubmitting}>
-          Update password
+          {invite ? "Set password" : "Update password"}
         </Button>
       </form>
     </AuthCard>
