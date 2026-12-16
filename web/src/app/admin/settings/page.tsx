@@ -29,6 +29,8 @@ const defs: Def[] = [
   { group: "Safety", key: "report_review_threshold", label: "Reports that flag a case for review", help: "Cases with this many different reporters are marked for review. A person always decides on warnings, suspensions and bans.", kind: "int", unit: "people" },
   { group: "Bookings", key: "booking_notice_minutes", label: "Shortest notice for a booking", help: "Buyers cannot book a service sooner than this from now.", kind: "int", unit: "minutes" },
   { group: "Bookings", key: "booking_days_ahead", label: "How far ahead buyers can book", help: "Free times are shown for this many days.", kind: "int", unit: "days" },
+  { group: "Bulk email", key: "bulk_email_daily_limit", label: "Emails per day", help: "The most campaign emails sent in 24 hours. Keep it within your Brevo plan (the free plan allows 300).", kind: "int", unit: "emails" },
+  { group: "Bulk email", key: "bulk_email_batch_size", label: "Emails per round", help: "Sent every five minutes until the campaign is done.", kind: "int", unit: "emails" },
   { group: "Listings", key: "unverified_listing_limit", label: "Unverified seller listing limit", help: "Live listings an unverified seller may have.", kind: "int", unit: "listings" },
   { group: "Listings", key: "max_images_per_listing", label: "Maximum photos per listing", help: "", kind: "int", unit: "photos" },
   { group: "Listings", key: "free_listing_days", label: "Free listing period", help: "Listings expire after this long unless renewed.", kind: "int", unit: "days" },

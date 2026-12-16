@@ -1489,6 +1489,147 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/email/info": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Info */
+        get: operations["info_api_v1_admin_email_info_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/email/audience": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Preview Audience */
+        post: operations["preview_audience_api_v1_admin_email_audience_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/email/render": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Render */
+        post: operations["render_api_v1_admin_email_render_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/email/test": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Send Test
+         * @description Sends the message to the Admin's own address, through the same sender campaigns use.
+         */
+        post: operations["send_test_api_v1_admin_email_test_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/email/campaigns": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Campaigns */
+        get: operations["campaigns_api_v1_admin_email_campaigns_get"];
+        put?: never;
+        /** Create Campaign */
+        post: operations["create_campaign_api_v1_admin_email_campaigns_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/email/campaigns/{campaign_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Campaign */
+        get: operations["campaign_api_v1_admin_email_campaigns__campaign_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/email/campaigns/{campaign_id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Cancel */
+        post: operations["cancel_api_v1_admin_email_campaigns__campaign_id__cancel_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/unsubscribe": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Who */
+        get: operations["who_api_v1_unsubscribe_get"];
+        put?: never;
+        /** Unsubscribe */
+        post: operations["unsubscribe_api_v1_unsubscribe_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/orders": {
         parameters: {
             query?: never;
@@ -3066,6 +3207,46 @@ export interface components {
             /** Code */
             code: string;
         };
+        /** AudienceIn */
+        AudienceIn: {
+            /**
+             * Segment
+             * @default none
+             */
+            segment: string;
+            /** Faculty Id */
+            faculty_id?: number | null;
+            /** Location Id */
+            location_id?: number | null;
+            /**
+             * Addresses
+             * @default
+             */
+            addresses: string;
+        };
+        /** AudienceOut */
+        AudienceOut: {
+            /** Total */
+            total: number;
+            /** From Segment */
+            from_segment: number;
+            /** From List */
+            from_list: number;
+            /** Typed Already Users */
+            typed_already_users: number;
+            /** Skipped Suppressed */
+            skipped_suppressed: number;
+            /** Skipped Opted Out */
+            skipped_opted_out: number;
+            /** Duplicates */
+            duplicates: number;
+            /** Invalid */
+            invalid: string[];
+            /** Invalid Total */
+            invalid_total: number;
+            /** Sample */
+            sample: components["schemas"]["Person"][];
+        };
         /** AvailabilityOut */
         AvailabilityOut: {
             /** Duration Min */
@@ -3188,6 +3369,127 @@ export interface components {
             /** Plan Id */
             plan_id: number;
         };
+        /** CampaignDetail */
+        CampaignDetail: {
+            /** Id */
+            id: number;
+            /** Subject */
+            subject: string;
+            /** Status */
+            status: string;
+            /** Template Key */
+            template_key: string;
+            /** Audience */
+            audience: {
+                [key: string]: unknown;
+            };
+            /** Reason */
+            reason: string;
+            /** Created By */
+            created_by: string;
+            /** Created At */
+            created_at: string;
+            /** Finished At */
+            finished_at: string | null;
+            /** Total */
+            total: number;
+            /** Queued */
+            queued: number;
+            /** Sent */
+            sent: number;
+            /** Failed */
+            failed: number;
+            /** Skipped */
+            skipped: number;
+            /** Heading */
+            heading: string;
+            /** Body */
+            body: string;
+            /** Cta Label */
+            cta_label: string;
+            /** Cta Url */
+            cta_url: string;
+            /** Recipients */
+            recipients: components["schemas"]["RecipientRow"][];
+        };
+        /** CampaignIn */
+        CampaignIn: {
+            /**
+             * Segment
+             * @default none
+             */
+            segment: string;
+            /** Faculty Id */
+            faculty_id?: number | null;
+            /** Location Id */
+            location_id?: number | null;
+            /**
+             * Addresses
+             * @default
+             */
+            addresses: string;
+            /** Subject */
+            subject: string;
+            /**
+             * Heading
+             * @default
+             */
+            heading: string;
+            /** Body */
+            body: string;
+            /**
+             * Cta Label
+             * @default
+             */
+            cta_label: string;
+            /**
+             * Cta Url
+             * @default
+             */
+            cta_url: string;
+            /**
+             * Template Key
+             * @default
+             */
+            template_key: string;
+            /** Confirm Count */
+            confirm_count: number;
+            /** Reason */
+            reason: string;
+        };
+        /** CampaignRow */
+        CampaignRow: {
+            /** Id */
+            id: number;
+            /** Subject */
+            subject: string;
+            /** Status */
+            status: string;
+            /** Template Key */
+            template_key: string;
+            /** Audience */
+            audience: {
+                [key: string]: unknown;
+            };
+            /** Reason */
+            reason: string;
+            /** Created By */
+            created_by: string;
+            /** Created At */
+            created_at: string;
+            /** Finished At */
+            finished_at: string | null;
+            /** Total */
+            total: number;
+            /** Queued */
+            queued: number;
+            /** Sent */
+            sent: number;
+            /** Failed */
+            failed: number;
+            /** Skipped */
+            skipped: number;
+        };
         /** CampusAdmin */
         CampusAdmin: {
             /** Id */
@@ -3218,14 +3520,6 @@ export interface components {
             slug: string;
             /** Name */
             name: string;
-        };
-        /** CancelIn */
-        CancelIn: {
-            /**
-             * Reason
-             * @default
-             */
-            reason: string;
         };
         /** CategoryAdmin */
         CategoryAdmin: {
@@ -3360,6 +3654,28 @@ export interface components {
             topic: "order" | "payment" | "account" | "report" | "other";
             /** Message */
             message: string;
+        };
+        /** ContentIn */
+        ContentIn: {
+            /** Subject */
+            subject: string;
+            /**
+             * Heading
+             * @default
+             */
+            heading: string;
+            /** Body */
+            body: string;
+            /**
+             * Cta Label
+             * @default
+             */
+            cta_label: string;
+            /**
+             * Cta Url
+             * @default
+             */
+            cta_url: string;
         };
         /** ConversationOut */
         ConversationOut: {
@@ -3912,6 +4228,19 @@ export interface components {
             /** Password */
             password: string;
         };
+        /** MailingInfo */
+        MailingInfo: {
+            /** Templates */
+            templates: components["schemas"]["TemplateOut"][];
+            /** Segments */
+            segments: components["schemas"]["SegmentOut"][];
+            /** Ready */
+            ready: boolean;
+            /** Daily Limit */
+            daily_limit: number;
+            /** Sent Today */
+            sent_today: number;
+        };
         /** MessageIn */
         MessageIn: {
             /** Body */
@@ -4325,6 +4654,13 @@ export interface components {
             /** Reason */
             reason: string;
         };
+        /** Person */
+        Person: {
+            /** Email */
+            email: string;
+            /** Name */
+            name: string;
+        };
         /** PlanAdmin */
         PlanAdmin: {
             /** Id */
@@ -4458,6 +4794,28 @@ export interface components {
             p256dh: string;
             /** Auth */
             auth: string;
+        };
+        /** RecipientRow */
+        RecipientRow: {
+            /** Email */
+            email: string;
+            /** Name */
+            name: string;
+            /** Status */
+            status: string;
+            /** Error */
+            error: string;
+            /** Sent At */
+            sent_at: string | null;
+        };
+        /** RenderedOut */
+        RenderedOut: {
+            /** Subject */
+            subject: string;
+            /** Html */
+            html: string;
+            /** Text */
+            text: string;
         };
         /** ReplyIn */
         ReplyIn: {
@@ -4660,6 +5018,15 @@ export interface components {
             total: number;
             /** Ask Campus */
             ask_campus: boolean;
+        };
+        /** SegmentOut */
+        SegmentOut: {
+            /** Key */
+            key: string;
+            /** Label */
+            label: string;
+            /** Hint */
+            hint: string;
         };
         /** SellerAnalytics */
         SellerAnalytics: {
@@ -5030,6 +5397,27 @@ export interface components {
             /** Permissions */
             permissions: string[];
         };
+        /** TemplateOut */
+        TemplateOut: {
+            /** Key */
+            key: string;
+            /** Category */
+            category: string;
+            /** Label */
+            label: string;
+            /** Audience */
+            audience: string;
+            /** Subject */
+            subject: string;
+            /** Heading */
+            heading: string;
+            /** Body */
+            body: string;
+            /** Cta Label */
+            cta_label: string;
+            /** Cta Url */
+            cta_url: string;
+        };
         /** ToggleIn */
         ToggleIn: {
             /** Active */
@@ -5055,6 +5443,11 @@ export interface components {
             mfa_token?: string | null;
             /** Dev Code */
             dev_code?: string | null;
+        };
+        /** UnsubscribeIn */
+        UnsubscribeIn: {
+            /** Token */
+            token: string;
         };
         /** UserOut */
         UserOut: {
@@ -5255,6 +5648,11 @@ export interface components {
             /** Reason */
             reason: string;
         };
+        /** CancelIn */
+        app__features__admin__mailing__CancelIn: {
+            /** Reason */
+            reason: string;
+        };
         /** StatusIn */
         app__features__admin__users__StatusIn: {
             /**
@@ -5272,6 +5670,14 @@ export interface components {
              * @enum {string}
              */
             status: "active" | "paused" | "sold_out" | "removed";
+        };
+        /** CancelIn */
+        app__features__orders__schemas__CancelIn: {
+            /**
+             * Reason
+             * @default
+             */
+            reason: string;
         };
         /** RespondIn */
         app__features__orders__schemas__RespondIn: {
@@ -8590,6 +8996,342 @@ export interface operations {
             };
         };
     };
+    info_api_v1_admin_email_info_get: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MailingInfo"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    preview_audience_api_v1_admin_email_audience_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AudienceIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AudienceOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    render_api_v1_admin_email_render_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ContentIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RenderedOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    send_test_api_v1_admin_email_test_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ContentIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    campaigns_api_v1_admin_email_campaigns_get: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CampaignRow"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_campaign_api_v1_admin_email_campaigns_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CampaignIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CampaignRow"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    campaign_api_v1_admin_email_campaigns__campaign_id__get: {
+        parameters: {
+            query?: {
+                status?: string;
+            };
+            header?: {
+                authorization?: string | null;
+            };
+            path: {
+                campaign_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CampaignDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    cancel_api_v1_admin_email_campaigns__campaign_id__cancel_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+            };
+            path: {
+                campaign_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["app__features__admin__mailing__CancelIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CampaignRow"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    who_api_v1_unsubscribe_get: {
+        parameters: {
+            query: {
+                token: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: string;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    unsubscribe_api_v1_unsubscribe_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UnsubscribeIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     orders_api_v1_admin_orders_get: {
         parameters: {
             query?: {
@@ -10050,7 +10792,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["CancelIn"];
+                "application/json": components["schemas"]["app__features__orders__schemas__CancelIn"];
             };
         };
         responses: {
@@ -10190,7 +10932,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["CancelIn"];
+                "application/json": components["schemas"]["app__features__orders__schemas__CancelIn"];
             };
         };
         responses: {

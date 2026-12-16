@@ -11,11 +11,12 @@ from app.features.admin import config as admin_config
 from app.features.admin import finance as admin_finance
 from app.features.admin import growth as admin_growth
 from app.features.admin import logs as admin_logs
+from app.features.admin import mailing as admin_mailing
 from app.features.admin import moderation as admin_moderation
 from app.features.admin import users as admin_users
 from app.features.analytics import router as analytics
 from app.features.auth import router as auth
-from app.features.catalogue import contact, content, seller
+from app.features.catalogue import contact, content, seller, unsubscribe
 from app.features.catalogue import public as marketplace
 from app.features.catalogue import router as catalogue
 from app.features.chat import router as chat
@@ -81,6 +82,8 @@ def create_app() -> FastAPI:
         admin_moderation,
         admin_config,
         admin_logs,
+        admin_mailing,
+        unsubscribe,
         admin_finance,
         chat,
         notifications,

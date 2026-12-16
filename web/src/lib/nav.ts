@@ -1,4 +1,4 @@
-import { Bell, BarChart3, CalendarDays, Boxes, ClipboardList, Flag, Gavel, Home, Inbox, LayoutDashboard, Megaphone, MessageCircle, Package, Percent, Receipt, Settings, ShieldCheck, ShoppingBag, Star, Store, Tag, UserCircle, Users, Wallet, ScrollText, MapPin, UsersRound, Banknote, Crown, FileDown, ListChecks } from "lucide-react";
+import { Bell, BarChart3, CalendarDays, Boxes, ClipboardList, Flag, Gavel, Home, Inbox, LayoutDashboard, Megaphone, MessageCircle, Package, Percent, Receipt, Settings, ShieldCheck, ShoppingBag, Star, Store, Tag, UserCircle, Users, Wallet, ScrollText, MapPin, UsersRound, Banknote, Crown, FileDown, ListChecks, Mail } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 
 export type NavItem = { href: string; label: string; icon: LucideIcon };
@@ -74,6 +74,7 @@ export const adminGroups: { label: string | null; items: NavItem[] }[] = [
       { href: "/admin/campuses", label: "Campuses", icon: MapPin },
       { href: "/admin/team", label: "Team", icon: UsersRound },
       { href: "/admin/announcements", label: "Announcements", icon: Bell },
+      { href: "/admin/email", label: "Email", icon: Mail },
       { href: "/admin/settings", label: "Settings", icon: Settings },
       { href: "/admin/activity-log", label: "Activity log", icon: ScrollText },
       { href: "/admin/exports", label: "Exports", icon: FileDown },

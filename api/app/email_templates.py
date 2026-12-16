@@ -47,7 +47,8 @@ def _code_box(code: str) -> str:
     )
 
 
-def _layout(title: str, preheader: str, inner: str) -> str:
+def _layout(title: str, preheader: str, inner: str, footer: str | None = None) -> str:
+    """`footer` replaces the account-activity note (campaign emails explain why you got them and how to stop)."""
     site = get_settings().web_url.rstrip("/")
     support = get_settings().support_email
     return f"""<!doctype html>
@@ -64,8 +65,7 @@ def _layout(title: str, preheader: str, inner: str) -> str:
 </tr></table></td></tr>
 <tr><td style="padding:32px 28px 12px 28px;font-family:{FONT};color:{INK}">{inner}</td></tr>
 <tr><td style="padding:8px 28px 28px 28px;font-family:{FONT};font-size:12px;line-height:18px;color:{MUTED}">
-<div style="border-top:1px solid {LINE};padding-top:16px">You are receiving this because of activity on your Kampus Trade account.
-Kampus Trade will never ask you for your password or a payment by email.<br>
+<div style="border-top:1px solid {LINE};padding-top:16px">{footer if footer is not None else "You are receiving this because of activity on your Kampus Trade account.<br>Kampus Trade will never ask you for your password or a payment by email."}<br>
 Questions? Reply to this email or write to <a href="mailto:{escape(support)}" style="color:{FOREST};font-weight:600">{escape(support)}</a>.<br>
 <a href="{escape(site)}" style="color:{FOREST};font-weight:600">Open Kampus Trade</a></div></td></tr>
 </table></td></tr></table></body></html>"""

@@ -3,7 +3,7 @@
  * the waitlist page instead, with the address bar left as it was. Only a few things stay reachable: the waitlist itself,
  * the files it needs, and the sign-in and admin pages, so the team can still get in. Turn it off to launch.
  */
-const OPEN_PREFIXES = ["/waitlist", "/admin", "/login", "/forgot-password", "/reset-password", "/access-denied", "/icons/", "/brand/"];
+const OPEN_PREFIXES = ["/waitlist", "/admin", "/login", "/forgot-password", "/reset-password", "/unsubscribe", "/access-denied", "/icons/", "/brand/"];
 const OPEN_FILES = ["/sw.js", "/favicon.ico"];
 
 export function isTeaserOn(value: string | undefined): boolean {

@@ -5979,6 +5979,551 @@
         }
       }
     },
+    "/api/v1/admin/email/info": {
+      "get": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "Info",
+        "operationId": "info_api_v1_admin_email_info_get",
+        "parameters": [
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MailingInfo"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/email/audience": {
+      "post": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "Preview Audience",
+        "operationId": "preview_audience_api_v1_admin_email_audience_post",
+        "parameters": [
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AudienceIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AudienceOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/email/render": {
+      "post": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "Render",
+        "operationId": "render_api_v1_admin_email_render_post",
+        "parameters": [
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ContentIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RenderedOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/email/test": {
+      "post": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "Send Test",
+        "description": "Sends the message to the Admin's own address, through the same sender campaigns use.",
+        "operationId": "send_test_api_v1_admin_email_test_post",
+        "parameters": [
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ContentIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/email/campaigns": {
+      "post": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "Create Campaign",
+        "operationId": "create_campaign_api_v1_admin_email_campaigns_post",
+        "parameters": [
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CampaignIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CampaignRow"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "Campaigns",
+        "operationId": "campaigns_api_v1_admin_email_campaigns_get",
+        "parameters": [
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/CampaignRow"
+                  },
+                  "title": "Response Campaigns Api V1 Admin Email Campaigns Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/email/campaigns/{campaign_id}": {
+      "get": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "Campaign",
+        "operationId": "campaign_api_v1_admin_email_campaigns__campaign_id__get",
+        "parameters": [
+          {
+            "name": "campaign_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Campaign Id"
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^(|queued|sent|failed|skipped)$",
+              "default": "",
+              "title": "Status"
+            }
+          },
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CampaignDetail"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/email/campaigns/{campaign_id}/cancel": {
+      "post": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "Cancel",
+        "operationId": "cancel_api_v1_admin_email_campaigns__campaign_id__cancel_post",
+        "parameters": [
+          {
+            "name": "campaign_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Campaign Id"
+            }
+          },
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/app__features__admin__mailing__CancelIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CampaignRow"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/unsubscribe": {
+      "get": {
+        "tags": [
+          "support"
+        ],
+        "summary": "Who",
+        "operationId": "who_api_v1_unsubscribe_get",
+        "parameters": [
+          {
+            "name": "token",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Token"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": {
+                    "type": "string"
+                  },
+                  "title": "Response Who Api V1 Unsubscribe Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "support"
+        ],
+        "summary": "Unsubscribe",
+        "operationId": "unsubscribe_api_v1_unsubscribe_post",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UnsubscribeIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/admin/orders": {
       "get": {
         "tags": [
@@ -8699,7 +9244,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/CancelIn"
+                "$ref": "#/components/schemas/app__features__orders__schemas__CancelIn"
               }
             }
           }
@@ -8951,7 +9496,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/CancelIn"
+                "$ref": "#/components/schemas/app__features__orders__schemas__CancelIn"
               }
             }
           }
@@ -11746,6 +12291,109 @@
         ],
         "title": "ApplyIn"
       },
+      "AudienceIn": {
+        "properties": {
+          "segment": {
+            "type": "string",
+            "title": "Segment",
+            "default": "none"
+          },
+          "faculty_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Faculty Id"
+          },
+          "location_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Location Id"
+          },
+          "addresses": {
+            "type": "string",
+            "maxLength": 400000,
+            "title": "Addresses",
+            "default": ""
+          }
+        },
+        "type": "object",
+        "title": "AudienceIn"
+      },
+      "AudienceOut": {
+        "properties": {
+          "total": {
+            "type": "integer",
+            "title": "Total"
+          },
+          "from_segment": {
+            "type": "integer",
+            "title": "From Segment"
+          },
+          "from_list": {
+            "type": "integer",
+            "title": "From List"
+          },
+          "typed_already_users": {
+            "type": "integer",
+            "title": "Typed Already Users"
+          },
+          "skipped_suppressed": {
+            "type": "integer",
+            "title": "Skipped Suppressed"
+          },
+          "skipped_opted_out": {
+            "type": "integer",
+            "title": "Skipped Opted Out"
+          },
+          "duplicates": {
+            "type": "integer",
+            "title": "Duplicates"
+          },
+          "invalid": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Invalid"
+          },
+          "invalid_total": {
+            "type": "integer",
+            "title": "Invalid Total"
+          },
+          "sample": {
+            "items": {
+              "$ref": "#/components/schemas/Person"
+            },
+            "type": "array",
+            "title": "Sample"
+          }
+        },
+        "type": "object",
+        "required": [
+          "total",
+          "from_segment",
+          "from_list",
+          "typed_already_users",
+          "skipped_suppressed",
+          "skipped_opted_out",
+          "duplicates",
+          "invalid",
+          "invalid_total",
+          "sample"
+        ],
+        "title": "AudienceOut"
+      },
       "AvailabilityOut": {
         "properties": {
           "duration_min": {
@@ -12044,6 +12692,298 @@
         ],
         "title": "BuyPlanIn"
       },
+      "CampaignDetail": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "subject": {
+            "type": "string",
+            "title": "Subject"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "template_key": {
+            "type": "string",
+            "title": "Template Key"
+          },
+          "audience": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Audience"
+          },
+          "reason": {
+            "type": "string",
+            "title": "Reason"
+          },
+          "created_by": {
+            "type": "string",
+            "title": "Created By"
+          },
+          "created_at": {
+            "type": "string",
+            "title": "Created At"
+          },
+          "finished_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Finished At"
+          },
+          "total": {
+            "type": "integer",
+            "title": "Total"
+          },
+          "queued": {
+            "type": "integer",
+            "title": "Queued"
+          },
+          "sent": {
+            "type": "integer",
+            "title": "Sent"
+          },
+          "failed": {
+            "type": "integer",
+            "title": "Failed"
+          },
+          "skipped": {
+            "type": "integer",
+            "title": "Skipped"
+          },
+          "heading": {
+            "type": "string",
+            "title": "Heading"
+          },
+          "body": {
+            "type": "string",
+            "title": "Body"
+          },
+          "cta_label": {
+            "type": "string",
+            "title": "Cta Label"
+          },
+          "cta_url": {
+            "type": "string",
+            "title": "Cta Url"
+          },
+          "recipients": {
+            "items": {
+              "$ref": "#/components/schemas/RecipientRow"
+            },
+            "type": "array",
+            "title": "Recipients"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "subject",
+          "status",
+          "template_key",
+          "audience",
+          "reason",
+          "created_by",
+          "created_at",
+          "finished_at",
+          "total",
+          "queued",
+          "sent",
+          "failed",
+          "skipped",
+          "heading",
+          "body",
+          "cta_label",
+          "cta_url",
+          "recipients"
+        ],
+        "title": "CampaignDetail"
+      },
+      "CampaignIn": {
+        "properties": {
+          "segment": {
+            "type": "string",
+            "title": "Segment",
+            "default": "none"
+          },
+          "faculty_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Faculty Id"
+          },
+          "location_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Location Id"
+          },
+          "addresses": {
+            "type": "string",
+            "maxLength": 400000,
+            "title": "Addresses",
+            "default": ""
+          },
+          "subject": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 3,
+            "title": "Subject"
+          },
+          "heading": {
+            "type": "string",
+            "maxLength": 200,
+            "title": "Heading",
+            "default": ""
+          },
+          "body": {
+            "type": "string",
+            "maxLength": 8000,
+            "minLength": 5,
+            "title": "Body"
+          },
+          "cta_label": {
+            "type": "string",
+            "maxLength": 60,
+            "title": "Cta Label",
+            "default": ""
+          },
+          "cta_url": {
+            "type": "string",
+            "maxLength": 500,
+            "title": "Cta Url",
+            "default": ""
+          },
+          "template_key": {
+            "type": "string",
+            "maxLength": 40,
+            "title": "Template Key",
+            "default": ""
+          },
+          "confirm_count": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Confirm Count"
+          },
+          "reason": {
+            "type": "string",
+            "maxLength": 300,
+            "minLength": 3,
+            "title": "Reason"
+          }
+        },
+        "type": "object",
+        "required": [
+          "subject",
+          "body",
+          "confirm_count",
+          "reason"
+        ],
+        "title": "CampaignIn"
+      },
+      "CampaignRow": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "subject": {
+            "type": "string",
+            "title": "Subject"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "template_key": {
+            "type": "string",
+            "title": "Template Key"
+          },
+          "audience": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Audience"
+          },
+          "reason": {
+            "type": "string",
+            "title": "Reason"
+          },
+          "created_by": {
+            "type": "string",
+            "title": "Created By"
+          },
+          "created_at": {
+            "type": "string",
+            "title": "Created At"
+          },
+          "finished_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Finished At"
+          },
+          "total": {
+            "type": "integer",
+            "title": "Total"
+          },
+          "queued": {
+            "type": "integer",
+            "title": "Queued"
+          },
+          "sent": {
+            "type": "integer",
+            "title": "Sent"
+          },
+          "failed": {
+            "type": "integer",
+            "title": "Failed"
+          },
+          "skipped": {
+            "type": "integer",
+            "title": "Skipped"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "subject",
+          "status",
+          "template_key",
+          "audience",
+          "reason",
+          "created_by",
+          "created_at",
+          "finished_at",
+          "total",
+          "queued",
+          "sent",
+          "failed",
+          "skipped"
+        ],
+        "title": "CampaignRow"
+      },
       "CampusAdmin": {
         "properties": {
           "id": {
@@ -12126,18 +13066,6 @@
           "name"
         ],
         "title": "CampusOut"
-      },
-      "CancelIn": {
-        "properties": {
-          "reason": {
-            "type": "string",
-            "maxLength": 300,
-            "title": "Reason",
-            "default": ""
-          }
-        },
-        "type": "object",
-        "title": "CancelIn"
       },
       "CategoryAdmin": {
         "properties": {
@@ -12484,6 +13412,46 @@
           "message"
         ],
         "title": "ContactIn"
+      },
+      "ContentIn": {
+        "properties": {
+          "subject": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 3,
+            "title": "Subject"
+          },
+          "heading": {
+            "type": "string",
+            "maxLength": 200,
+            "title": "Heading",
+            "default": ""
+          },
+          "body": {
+            "type": "string",
+            "maxLength": 8000,
+            "minLength": 5,
+            "title": "Body"
+          },
+          "cta_label": {
+            "type": "string",
+            "maxLength": 60,
+            "title": "Cta Label",
+            "default": ""
+          },
+          "cta_url": {
+            "type": "string",
+            "maxLength": 500,
+            "title": "Cta Url",
+            "default": ""
+          }
+        },
+        "type": "object",
+        "required": [
+          "subject",
+          "body"
+        ],
+        "title": "ContentIn"
       },
       "ConversationOut": {
         "properties": {
@@ -14165,6 +15133,45 @@
         ],
         "title": "LoginIn"
       },
+      "MailingInfo": {
+        "properties": {
+          "templates": {
+            "items": {
+              "$ref": "#/components/schemas/TemplateOut"
+            },
+            "type": "array",
+            "title": "Templates"
+          },
+          "segments": {
+            "items": {
+              "$ref": "#/components/schemas/SegmentOut"
+            },
+            "type": "array",
+            "title": "Segments"
+          },
+          "ready": {
+            "type": "boolean",
+            "title": "Ready"
+          },
+          "daily_limit": {
+            "type": "integer",
+            "title": "Daily Limit"
+          },
+          "sent_today": {
+            "type": "integer",
+            "title": "Sent Today"
+          }
+        },
+        "type": "object",
+        "required": [
+          "templates",
+          "segments",
+          "ready",
+          "daily_limit",
+          "sent_today"
+        ],
+        "title": "MailingInfo"
+      },
       "MessageIn": {
         "properties": {
           "body": {
@@ -15284,6 +16291,24 @@
         ],
         "title": "PermissionIn"
       },
+      "Person": {
+        "properties": {
+          "email": {
+            "type": "string",
+            "title": "Email"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          }
+        },
+        "type": "object",
+        "required": [
+          "email",
+          "name"
+        ],
+        "title": "Person"
+      },
       "PlanAdmin": {
         "properties": {
           "id": {
@@ -15719,6 +16744,69 @@
           "auth"
         ],
         "title": "PushIn"
+      },
+      "RecipientRow": {
+        "properties": {
+          "email": {
+            "type": "string",
+            "title": "Email"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "error": {
+            "type": "string",
+            "title": "Error"
+          },
+          "sent_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sent At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "email",
+          "name",
+          "status",
+          "error",
+          "sent_at"
+        ],
+        "title": "RecipientRow"
+      },
+      "RenderedOut": {
+        "properties": {
+          "subject": {
+            "type": "string",
+            "title": "Subject"
+          },
+          "html": {
+            "type": "string",
+            "title": "Html"
+          },
+          "text": {
+            "type": "string",
+            "title": "Text"
+          }
+        },
+        "type": "object",
+        "required": [
+          "subject",
+          "html",
+          "text"
+        ],
+        "title": "RenderedOut"
       },
       "ReplyIn": {
         "properties": {
@@ -16280,6 +17368,29 @@
           "ask_campus"
         ],
         "title": "SearchResult"
+      },
+      "SegmentOut": {
+        "properties": {
+          "key": {
+            "type": "string",
+            "title": "Key"
+          },
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "hint": {
+            "type": "string",
+            "title": "Hint"
+          }
+        },
+        "type": "object",
+        "required": [
+          "key",
+          "label",
+          "hint"
+        ],
+        "title": "SegmentOut"
       },
       "SellerAnalytics": {
         "properties": {
@@ -17373,6 +18484,59 @@
         ],
         "title": "TeamMember"
       },
+      "TemplateOut": {
+        "properties": {
+          "key": {
+            "type": "string",
+            "title": "Key"
+          },
+          "category": {
+            "type": "string",
+            "title": "Category"
+          },
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "audience": {
+            "type": "string",
+            "title": "Audience"
+          },
+          "subject": {
+            "type": "string",
+            "title": "Subject"
+          },
+          "heading": {
+            "type": "string",
+            "title": "Heading"
+          },
+          "body": {
+            "type": "string",
+            "title": "Body"
+          },
+          "cta_label": {
+            "type": "string",
+            "title": "Cta Label"
+          },
+          "cta_url": {
+            "type": "string",
+            "title": "Cta Url"
+          }
+        },
+        "type": "object",
+        "required": [
+          "key",
+          "category",
+          "label",
+          "audience",
+          "subject",
+          "heading",
+          "body",
+          "cta_label",
+          "cta_url"
+        ],
+        "title": "TemplateOut"
+      },
       "ToggleIn": {
         "properties": {
           "active": {
@@ -17440,6 +18604,19 @@
         },
         "type": "object",
         "title": "TokenOut"
+      },
+      "UnsubscribeIn": {
+        "properties": {
+          "token": {
+            "type": "string",
+            "title": "Token"
+          }
+        },
+        "type": "object",
+        "required": [
+          "token"
+        ],
+        "title": "UnsubscribeIn"
       },
       "UserOut": {
         "properties": {
@@ -17977,6 +19154,21 @@
         ],
         "title": "DecisionIn"
       },
+      "app__features__admin__mailing__CancelIn": {
+        "properties": {
+          "reason": {
+            "type": "string",
+            "maxLength": 300,
+            "minLength": 3,
+            "title": "Reason"
+          }
+        },
+        "type": "object",
+        "required": [
+          "reason"
+        ],
+        "title": "CancelIn"
+      },
       "app__features__admin__users__StatusIn": {
         "properties": {
           "status": {
@@ -18019,6 +19211,18 @@
           "status"
         ],
         "title": "StatusIn"
+      },
+      "app__features__orders__schemas__CancelIn": {
+        "properties": {
+          "reason": {
+            "type": "string",
+            "maxLength": 300,
+            "title": "Reason",
+            "default": ""
+          }
+        },
+        "type": "object",
+        "title": "CancelIn"
       },
       "app__features__orders__schemas__RespondIn": {
         "properties": {

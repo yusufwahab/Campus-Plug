@@ -31,6 +31,8 @@ DEFAULTS: dict[str, Any] = {
     "student_email_domains": ["unilag.edu.ng", "live.unilag.edu.ng"],
     "report_auto_hide_threshold": 3,
     "report_review_threshold": 5,
+    "bulk_email_daily_limit": 300,  # emails sent per rolling 24 hours (match your Brevo plan)
+    "bulk_email_batch_size": 100,  # emails sent each time the job runs (every five minutes)
 }
 
 

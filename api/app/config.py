@@ -23,6 +23,9 @@ class Settings(BaseSettings):
     brevo_api_key: str = ""
     email_from: str = ""
     email_from_name: str = "Kampus Trade"
+    # Announcements and invitations go out from a separate address so they never harm the delivery of sign-in codes.
+    bulk_email_from: str = ""
+    bulk_email_from_name: str = "Kampus Trade"
     feature_sms: bool = False
     expose_dev_codes: bool = False
     access_token_minutes: int = 60 * 12

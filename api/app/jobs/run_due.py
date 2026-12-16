@@ -3,6 +3,7 @@
 import logging
 
 import app.features.promotions.reviews  # noqa: F401  (registers the did-you-buy prompt)
+import app.jobs.email_campaigns  # noqa: F401  (sends bulk email)
 import app.jobs.handlers  # noqa: F401  (registers handlers)
 import app.jobs.orders  # noqa: F401
 import app.models  # noqa: F401

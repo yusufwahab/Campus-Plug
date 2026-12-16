@@ -73,3 +73,43 @@ class WaitlistEntry(Base):
     phone: Mapped[str | None] = mapped_column(String(20))
     source: Mapped[str | None] = mapped_column(String(60))  # the ?src= from the link or QR code that brought them
     created_at: Mapped[datetime] = mapped_column(UTCDateTime(), default=utcnow, index=True)
+
+
+class EmailCampaign(Base):
+    """One bulk email an Admin sent: the message, who it was aimed at, and how the sending is going."""
+
+    __tablename__ = "email_campaigns"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    subject: Mapped[str] = mapped_column(String(200))
+    heading: Mapped[str] = mapped_column(String(200), default="")
+    body: Mapped[str] = mapped_column(Text, default="")
+    cta_label: Mapped[str] = mapped_column(String(60), default="")
+    cta_url: Mapped[str] = mapped_column(String(500), default="")
+    template_key: Mapped[str] = mapped_column(String(40), default="")
+    audience: Mapped[Any] = mapped_column(JSON, default=dict)  # segment, filters and a count of typed addresses
+    status: Mapped[str] = mapped_column(String(12), default="sending", index=True)  # sending, done, cancelled
+    reason: Mapped[str] = mapped_column(String(300), default="")
+    created_by_id: Mapped[int] = mapped_column(ForeignKey("users.id"))
+    created_at: Mapped[datetime] = mapped_column(UTCDateTime(), default=utcnow, index=True)
+    finished_at: Mapped[datetime | None] = mapped_column(UTCDateTime())
+
+
+class EmailRecipient(Base):
+    __tablename__ = "email_recipients"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    campaign_id: Mapped[int] = mapped_column(ForeignKey("email_campaigns.id"), index=True)
+    email: Mapped[str] = mapped_column(String(255))
+    name: Mapped[str] = mapped_column(String(120), default="")
+    user_id: Mapped[int | None] = mapped_column(ForeignKey("users.id"))
+    status: Mapped[str] = mapped_column(String(10), default="queued", index=True)  # queued, sent, failed, skipped
+    error: Mapped[str] = mapped_column(String(200), default="")
+    sent_at: Mapped[datetime | None] = mapped_column(UTCDateTime(), index=True)
+
+
+class EmailSuppression(Base):
+    """Addresses that must never get a campaign again: they unsubscribed, bounced or complained."""
+
+    __tablename__ = "email_suppressions"
+    email: Mapped[str] = mapped_column(String(255), primary_key=True)  # always lowercase
+    reason: Mapped[str] = mapped_column(String(20), default="unsubscribed")
+    created_at: Mapped[datetime] = mapped_column(UTCDateTime(), default=utcnow)
