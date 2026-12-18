@@ -151,6 +151,8 @@ def code_start(body: CodeStartIn, db: DB) -> dict[str, str | None]:
     if user is None:
         if not body.full_name:
             raise HTTPException(422, "Enter your name to create your account.")
+        if not body.phone:
+            raise HTTPException(422, "Enter your phone number to create your account.")
         user = User(email=email, full_name=body.full_name, phone=body.phone)
         db.add(user)
         db.commit()

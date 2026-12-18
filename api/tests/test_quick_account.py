@@ -53,3 +53,13 @@ def test_summary_counts_start_at_zero(client, h):
     h.make_user("cy@example.com")
     res = client.get(f"{API}/me/summary", headers=h.login("cy@example.com"))
     assert res.json() == {"active_orders": 0, "unread_messages": 0, "unread_notifications": 0}
+
+
+def test_a_phone_number_is_required_to_create_an_account(client):
+    body = {"email": "new@example.com", "full_name": "New Person"}
+    assert client.post(f"{API}/auth/code/start", json=body).status_code == 422
+    # any usual way of writing a number is fine, including the 091 range
+    for i, phone in enumerate(["0912 345 6789", "+234 912 345 6789", "+234 0912-345-6789"]):
+        res = client.post(f"{API}/auth/code/start", json={**body, "email": f"n{i}@example.com", "phone": phone})
+        assert res.status_code == 200, phone
+

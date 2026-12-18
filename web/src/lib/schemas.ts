@@ -1,8 +1,17 @@
 import { z } from "zod";
 
+export const PHONE_ERROR = "Enter a valid Nigerian phone number, like 0803 123 4567";
+
+/** Accepts spaces, dashes and +234 forms, and returns the 0XXXXXXXXXX form; null when it is not a Nigerian number. */
+export function cleanPhone(raw: string): string | null {
+  const match = /^(?:\+?2340?|0)(\d{10})$/.exec(raw.replace(/[\s().-]/g, ""));
+  return match ? `0${match[1]}` : null;
+}
+
 export const phoneSchema = z
   .string()
-  .regex(/^(\+234|234|0)\d{10}$/, "Enter a valid Nigerian phone number, like 0803 123 4567");
+  .refine((v) => cleanPhone(v) !== null, PHONE_ERROR)
+  .transform((v) => cleanPhone(v) ?? v);
 
 export const loginSchema = z.object({ email: z.string().email("Enter a valid email"), password: z.string().min(1, "Enter your password") });
 

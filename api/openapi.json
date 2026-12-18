@@ -18195,14 +18195,7 @@
             "title": "Full Name"
           },
           "phone": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
+            "type": "string",
             "title": "Phone"
           }
         },
@@ -18210,7 +18203,8 @@
         "required": [
           "email",
           "password",
-          "full_name"
+          "full_name",
+          "phone"
         ],
         "title": "SignupIn"
       },

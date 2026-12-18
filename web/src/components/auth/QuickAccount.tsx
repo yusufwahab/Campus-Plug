@@ -5,13 +5,13 @@ import { FormError } from "@/components/auth/AuthCard";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Field";
 import { ApiError, api, tokenStore } from "@/lib/api";
+import { PHONE_ERROR, cleanPhone } from "@/lib/schemas";
 import type { TokenOut, User } from "@/lib/types";
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-const PHONE = /^(\+234|234|0)\d{10}$/;
 
 /**
- * Passwordless account for buyers: name, email and an optional phone, then a 6-digit code from their inbox.
+ * Passwordless account for buyers: name, email and phone, then a 6-digit code from their inbox.
  * The same form signs returning buyers in ("signin" mode only asks for the email).
  */
 export function QuickAccount({ mode = "join", onDone, submitLabel }: { mode?: "join" | "signin"; onDone: (user: User) => void; submitLabel?: string }) {
@@ -32,13 +32,13 @@ export function QuickAccount({ mode = "join", onDone, submitLabel }: { mode?: "j
     const found: Record<string, string> = {};
     if (mode === "join" && name.trim().length < 2) found.name = "Enter your name";
     if (!EMAIL.test(email.trim())) found.email = "Enter a valid email";
-    const digits = phone.replace(/[\s-]/g, "");
-    if (mode === "join" && digits && !PHONE.test(digits)) found.phone = "Enter a valid Nigerian phone number, like 0803 123 4567";
+    const digits = cleanPhone(phone);
+    if (mode === "join" && !digits) found.phone = phone.trim() ? PHONE_ERROR : "Enter your phone number";
     setErrors(found);
     if (Object.keys(found).length) return;
     setBusy(true);
     try {
-      const body = mode === "join" ? { email: email.trim(), full_name: name.trim(), phone: digits || null } : { email: email.trim() };
+      const body = mode === "join" ? { email: email.trim(), full_name: name.trim(), phone: digits } : { email: email.trim() };
       const res = await api<{ dev_code?: string | null }>("/auth/code/start", { method: "POST", body, token: null });
       setDevCode(res.dev_code ?? null);
       setStep("code");
@@ -101,7 +101,7 @@ export function QuickAccount({ mode = "join", onDone, submitLabel }: { mode?: "j
       {mode === "join" && <Input label="Your name" autoComplete="name" value={name} onChange={(e) => setName(e.target.value)} error={errors.name} />}
       <Input label="Email" type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} error={errors.email} />
       {mode === "join" && (
-        <Input label="Phone number (optional)" type="tel" autoComplete="tel" value={phone} onChange={(e) => setPhone(e.target.value)} error={errors.phone} hint="Helps the seller reach you about delivery. Hidden until you choose to share it." />
+        <Input label="Phone number" type="tel" autoComplete="tel" value={phone} onChange={(e) => setPhone(e.target.value)} error={errors.phone} hint="Helps the seller reach you about delivery. Hidden until you choose to share it." />
       )}
       <FormError message={error} />
       <Button type="submit" className="w-full" loading={busy}>

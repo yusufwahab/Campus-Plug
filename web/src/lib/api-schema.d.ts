@@ -5297,7 +5297,7 @@ export interface components {
             /** Full Name */
             full_name: string;
             /** Phone */
-            phone?: string | null;
+            phone: string;
         };
         /** SlotOut */
         SlotOut: {

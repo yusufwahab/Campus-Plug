@@ -5,26 +5,24 @@ from pydantic import BaseModel, ConfigDict, EmailStr, Field, field_validator
 
 
 def normalise_phone(raw: str) -> str:
-    digits = re.sub(r"[^\d+]", "", raw)
-    if digits.startswith("+234") and len(digits) == 14:
-        return digits
-    if digits.startswith("234") and len(digits) == 13:
-        return "+" + digits
-    if digits.startswith("0") and len(digits) == 11:
-        return "+234" + digits[1:]
-    raise ValueError("Enter a valid Nigerian phone number")
+    """Any Nigerian way of writing a number (spaces, dashes, 080..., 091..., +234..., +234 0...) becomes +234XXXXXXXXXX."""
+    compact = re.sub(r"[\s().\-]", "", raw)
+    match = re.fullmatch(r"(?:\+?2340?|0)(\d{10})", compact)
+    if match is None:
+        raise ValueError("Enter a valid Nigerian phone number")
+    return "+234" + match.group(1)
 
 
 class SignupIn(BaseModel):
     email: EmailStr
     password: str = Field(min_length=8, max_length=128)
     full_name: str = Field(min_length=2, max_length=120)
-    phone: str | None = None
+    phone: str
 
     @field_validator("phone")
     @classmethod
-    def _phone(cls, v: str | None) -> str | None:
-        return normalise_phone(v) if v else None
+    def _phone(cls, v: str) -> str:
+        return normalise_phone(v)
 
 
 class CodeStartIn(BaseModel):
